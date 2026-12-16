@@ -1,0 +1,66 @@
+// PROPOSED Firestore rules for the Phase 3 public-page feature (Link in Bio).
+// STATUS: PROPOSAL ONLY - UNCOMPILED - UNTESTED. NOT DEPLOYED. NOT executed in the Firebase Emulator (no emulator/network in the authoring environment).
+// D-1 (approved): slugs/{slug} create REQUIRES createdAt, and createdAt must equal request.time (server timestamp).
+// The repository did not contain the project's existing rules. MERGE these `match` blocks into your existing rules;
+// do not replace them. Existing owner-only access for users/{uid}/** (favorites, history, identityProjects) is assumed.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function slugOk(s) {
+      return s.matches('^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$') && !s.matches('.*--.*')
+        && !(s in ['admin','api','settings','login','studio','u','help','about','privacy','terms','developer','projects']);
+    }
+    // One public link: exactly {t,u}; title 1-40 chars; url <= 2048 chars, https only, host with a dot, no credentials/whitespace.
+    function linkOk(l) {
+      return l is map && l.keys().hasOnly(['t','u'])
+        && l.t is string && l.t.size() >= 1 && l.t.size() <= 40
+        && l.u is string && l.u.size() <= 2048
+        && l.u.matches('^https://[^/@?#\\s]+[.][^/@?#\\s]+([/?#][^\\s]*)?$');
+    }
+    // Firestore Rules have no loops, so each possible list index (max 12) is checked explicitly.
+    function validPage(d, slug) {
+      return d.keys().hasOnly(['v','slug','name','bio','avatar','theme','links','publishedAt'])
+        && d.keys().hasAll(['v','slug','name','bio','avatar','theme','links','publishedAt'])
+        && d.v == 1 && d.slug == slug
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 160
+        && d.bio is string && d.bio.size() <= 640
+        && d.avatar is string && d.avatar.size() <= 60000
+        && (d.avatar == '' || d.avatar.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'))
+        && d.theme in ['blue','light','dark','soft']
+        && d.publishedAt == request.time
+        && d.links is list && d.links.size() <= 12
+        && (d.links.size() <= 0 || linkOk(d.links[0])) && (d.links.size() <= 1 || linkOk(d.links[1])) && (d.links.size() <= 2 || linkOk(d.links[2])) && (d.links.size() <= 3 || linkOk(d.links[3])) && (d.links.size() <= 4 || linkOk(d.links[4])) && (d.links.size() <= 5 || linkOk(d.links[5])) && (d.links.size() <= 6 || linkOk(d.links[6])) && (d.links.size() <= 7 || linkOk(d.links[7])) && (d.links.size() <= 8 || linkOk(d.links[8])) && (d.links.size() <= 9 || linkOk(d.links[9])) && (d.links.size() <= 10 || linkOk(d.links[10])) && (d.links.size() <= 11 || linkOk(d.links[11]));
+    }
+
+    // Slug ownership claim. Not readable by anyone (so no user ids are exposed). Create-only; owner can delete.
+    match /slugs/{slug} {
+      allow get, list: if false;
+      // createdAt is REQUIRED and must be the server time (D-1).
+      allow create: if signedIn() && slugOk(slug)
+        && request.resource.data.keys().hasOnly(['uid','createdAt'])
+        && request.resource.data.keys().hasAll(['uid','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      // The claim can only be released together with (or after) the public page, so no orphan public page can be left without an owner.
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid
+        && !existsAfter(/databases/$(database)/documents/publicPages/$(slug));
+    }
+
+    // Public page: anyone may read ONE page by exact slug; nobody may list. Only the slug owner may write/delete.
+    match /publicPages/{slug} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if signedIn() && slugOk(slug)
+        && getAfter(/databases/$(database)/documents/slugs/$(slug)).data.uid == request.auth.uid
+        && validPage(request.resource.data, slug);
+      allow delete: if signedIn()
+        && get(/databases/$(database)/documents/slugs/$(slug)).data.uid == request.auth.uid;
+    }
+
+    // Private drafts live under the user's own document tree (assumed to already be owner-only):
+    // match /users/{uid}/{document=**} { allow read, write: if signedIn() && request.auth.uid == uid; }
+  }
+}
