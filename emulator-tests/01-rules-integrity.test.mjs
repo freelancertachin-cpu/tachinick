@@ -1,7 +1,7 @@
 // REAL-Emulator suite, part 1: the rules text under test, and that the Emulator accepts (compiles) it.
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { setup, RULES_TEXT, RULES_PATH, md5, ADMIN_UID } from './lib.mjs';
+import { setup, RULES_TEXT, RULES_PATH, md5, ADMIN_UID, seed, readRaw, D, F } from './lib.mjs';
 
 const EXISTING_MD5 = 'b6014529b22288f9b110c6d8059e5d8e'; // the 167-line ruleset supplied by the project owner
 const MERGED_MD5 = '301b33be158780f10cd8a0e8ca7e5d98';   // the approved 228-line merged proposal (incl. D-1)
@@ -21,6 +21,13 @@ describe('rules text under test', () => {
     const rest = RULES_TEXT.slice(0, i) + RULES_TEXT.slice(j);
     assert.equal(rest.split('\n').length - 1, 167);
     assert.equal(md5(rest), EXISTING_MD5);
+  });
+  it('test helper self-check: readRaw returns the stored document, and null for a missing one (regression for the first CI run)', async () => {
+    await ctx.env.clearFirestore();
+    assert.equal(await readRaw(ctx.env, 'selfcheck', 'missing'), null);
+    await seed(ctx.env, (d) => F.setDoc(D(d, 'selfcheck', 'present'), { a: 1 }));
+    assert.deepEqual(await readRaw(ctx.env, 'selfcheck', 'present'), { a: 1 });
+    await ctx.env.clearFirestore();
   });
   it('the admin helper is unchanged (single hard-coded UID, once)', () => { assert.equal(RULES_TEXT.split(ADMIN_UID).length - 1, 1); });
   it('default deny is the last match and still "if false"', () => {

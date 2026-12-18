@@ -38,7 +38,13 @@ export async function setup() {
 // Run a callback with security rules disabled (data seeding / verification only).
 export const seed = (env, fn) => env.withSecurityRulesDisabled(async (c) => fn(c.firestore()));
 export const D = (db, ...p) => F.doc(db, ...p);
-export const readRaw = (env, ...p) => seed(env, async (db) => { const s = await F.getDoc(F.doc(db, ...p)); return s.exists() ? s.data() : null; });
+// NOTE: withSecurityRulesDisabled() resolves to nothing, so the value must be captured in a closure (fixed after the first CI run, where readRaw wrongly returned undefined).
+export const readRaw = async (env, ...p) => {
+  let out = 'unset';
+  await seed(env, async (db) => { const s = await F.getDoc(F.doc(db, ...p)); out = s.exists() ? s.data() : null; });
+  if (out === 'unset') throw new Error('readRaw: callback did not run');
+  return out;
+};
 
 // ---- document builders ----
 export const claim = (uid, o = {}) => ({ uid, createdAt: F.serverTimestamp(), ...o });
