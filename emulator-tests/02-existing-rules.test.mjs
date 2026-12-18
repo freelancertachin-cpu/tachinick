@@ -115,7 +115,7 @@ describe('default deny: unmatched paths', () => {
   });
 });
 
-describe('client contract (pre-existing mismatch E-3): what the EXISTING client writes vs the EXISTING validators', () => {
+describe('client contract (pre-existing mismatch E-3): the LEGACY (pre-fix) client payloads vs the EXISTING validators. These stay DENIED; the client was changed to conform (see 06-client-contract)', () => {
   it('DENY: ensureUserDoc payload {uid,email,displayName,provider,lastLoginAt,schema,createdAt}', async () => {
     await no(F.setDoc(D(db.alice, 'users', 'alice'), { uid: 'alice', email: 'a@b.c', displayName: 'A', provider: 'password', lastLoginAt: F.serverTimestamp(), schema: 1, createdAt: F.serverTimestamp() }, { merge: true }));
   });
