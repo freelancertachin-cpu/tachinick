@@ -70,6 +70,8 @@ jobs:
             awk -F'\t' '{print "| "$1" | "$2" | "$3" | "$4" |"}' test-results/e2e/summary.tsv
             echo; node -v; npx playwright --version; python3 --version
           } | tee test-results/e2e/summary.md >> "$GITHUB_STEP_SUMMARY"
+          cat test-results/e2e/summary.tsv
+          for l in test-results/e2e/*.log; do if grep -qE '^FAIL|FAILED|Error' "$l"; then echo "=== failing output of $l"; grep -E '^FAIL|FAILED|Error|at ' "$l" | head -30 | cut -c1-300; fi; done
           exit $fail
       - uses: actions/upload-artifact@v4
         if: always()
