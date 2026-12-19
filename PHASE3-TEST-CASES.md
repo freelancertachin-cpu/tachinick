@@ -1,12 +1,12 @@
 # PHASE3-TEST-CASES.md
 
-**Type: REAL Firestore Emulator tests** (`emulator-tests/*.test.mjs`, run by `firebase emulators:exec` on a demo project). Not simulation. The rules under test are a PROPOSAL (`firestore.merged.rules.proposed`) and are **not** deployed and **not** declared production-ready.
+**Type: REAL Firestore Emulator tests** (`emulator-tests/*.test.mjs`, run by `firebase emulators:exec` on the demo project `demo-tachinick`). Not simulation. The rules under test are `firestore.merged.rules.proposed`; they are **not deployed** and **not claimed production-ready**.
 
-This list is generated from the spec output of GitHub Actions run 50260919033 (commit `0d84f30`). Each line is one executed test that passed. Names starting with ALLOW/DENY state the expected outcome; `RECORD` cases only observe and assert nothing.
+This list is generated from the spec output of GitHub Actions run 50449383724 (commit `97b0c0e`). Every line is one executed test that passed. ALLOW/DENY states the expected outcome.
 
-The static/simulated checks (`tests/rules-model.js`, `tests/rules-lint.test.js`, 36 checks) are a different layer. They are not counted here.
+Other layers (different from this list): `tests/e2e/*.test.js` browser tests use a SIMULATED Firebase; `tests/rules-model.js` and `tests/rules-lint.test.js` (36 checks) are static/simulated. Neither is counted here.
 
-## 01-rules-integrity.test.mjs — 7 tests
+## 01-rules-integrity — 7 tests
 
 ### rules text under test (7)
 1. the Firestore Emulator accepts (compiles) the complete merged rules
@@ -17,7 +17,7 @@ The static/simulated checks (`tests/rules-model.js`, `tests/rules-lint.test.js`,
 6. default deny is the last match and still "if false"
 7. the only wildcard match is the default deny; no "if true" other than site read and publicPages get
 
-## 02-existing-rules.test.mjs — 90 tests
+## 02-existing-rules (Phase 1/2, default deny, legacy-payload DENY cases) — 90 tests
 
 ### users/{userId} (23)
 1. ALLOW: owner reads own profile
@@ -116,14 +116,14 @@ The static/simulated checks (`tests/rules-model.js`, `tests/rules-lint.test.js`,
 3. DENY: a deeper path below identityProjects/versions
 4. DENY: collection-group style paths and the root of other known names
 
-### client contract (pre-existing mismatch E-3): what the EXISTING client writes vs the EXISTING validators (5)
+### client contract (pre-existing mismatch E-3): the LEGACY (pre-fix) client payloads vs the EXISTING validators. These stay DENIED; the client was changed to conform (see 06-client-contract) (5)
 1. DENY: ensureUserDoc payload {uid,email,displayName,provider,lastLoginAt,schema,createdAt}
 2. DENY: history sync payload {historyItems, historyUpdatedAt} merged into the user document
 3. DENY: favourites payload {text, createdAtMs, updatedAt}
 4. ALLOW: profile-name update {displayName} merged into a clean user document
 5. ALLOW: identity card / brand kit / Phase 3 draft payloads (identityProjects is unvalidated)
 
-## 03-phase3-slugs.test.mjs — 78 tests
+## 03-phase3-slugs (incl. D-1) — 78 tests
 
 ### claim creation (valid) (3)
 1. ALLOW: signed-in user claims a valid slug with {uid, createdAt: serverTimestamp()}
@@ -215,7 +215,7 @@ The static/simulated checks (`tests/rules-model.js`, `tests/rules-lint.test.js`,
 9. DENY: deleting a claim that does not exist
 10. ALLOW: a released slug can be claimed by another user
 
-## 04-phase3-publicpages.test.mjs — 142 tests
+## 04-phase3-publicpages — 142 tests
 
 ### reading (5)
 1. ALLOW: unauthenticated user reads one page by exact slug
@@ -371,7 +371,7 @@ The static/simulated checks (`tests/rules-model.js`, `tests/rules-lint.test.js`,
 40. RECORD (no assertion): a Bengali title of 40 vs 41 characters (units of size() for non-ASCII text)
 41. RECORD (no assertion): a title of 40 emoji (4-byte characters)
 
-## 05-phase3-lifecycle-coexistence.test.mjs — 19 tests
+## 05-phase3-lifecycle-coexistence — 19 tests
 
 ### lifecycle as the client performs it (one slug, in order) (6)
 1. publish -> republish -> unpublish -> republish -> delete -> slug reusable by another user
@@ -398,4 +398,19 @@ The static/simulated checks (`tests/rules-model.js`, `tests/rules-lint.test.js`,
 6. DENY: pages and slugs cannot be written as sub-documents or under look-alike paths
 7. ALLOW: existing owner-only collections still work for the same user after publishing
 
-**Total: 336**
+## 06-client-contract (the current client's real writes replayed) — 11 tests
+
+### E-3: the current client's real writes are accepted by the existing validators (replayed unchanged) (11)
+1. a non-empty recording of client writes exists and covers every collection
+2. ALLOW: client write #1: set users/u1
+3. ALLOW: client write #2: batch [set users/u1/savedItems/*, set users/u1/savedItems/*]
+4. ALLOW: client write #3: batch [set users/u1/history/*, set users/u1/history/*, set users/u1/history/*]
+5. ALLOW: client write #4: tx [set users/u1/identityProjects/*]
+6. ALLOW: client write #5: tx [set users/u1/identityProjects/*]
+7. ALLOW: client write #6: batch [del users/u1/savedItems/*]
+8. ALLOW: client write #7: set users/u1
+9. DENY (discrimination check): the recorded user-document write plus the legacy keys the old client sent is rejected
+10. DENY (discrimination check): a recorded history entry with the old shape {text,createdAtMs} is rejected
+11. DENY (discrimination check): historyItems inside the user document is still rejected
+
+**Total: 347**
