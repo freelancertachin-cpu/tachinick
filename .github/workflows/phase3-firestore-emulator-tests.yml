@@ -31,7 +31,7 @@ jobs:
           node-version: '22'
       - name: Install Playwright + Chromium and Python imaging libs
         run: |
-          npm install -g playwright
+          npm install -g playwright pdf-lib
           npx playwright install --with-deps chromium
           sudo pip install --break-system-packages pillow numpy opencv-python-headless
       - name: Generate fixtures
