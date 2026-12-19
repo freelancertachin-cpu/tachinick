@@ -33,7 +33,7 @@ jobs:
         run: |
           npm install -g playwright
           npx playwright install --with-deps chromium
-          pip install --user pillow numpy opencv-python-headless
+          sudo pip install --break-system-packages pillow numpy opencv-python-headless
       - name: Generate fixtures
         run: |
           python3 tests/make_fixtures.py tests/fixtures
