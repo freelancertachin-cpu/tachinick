@@ -67,3 +67,9 @@ node_modules/
 
 # dataconnect generated files
 .dataconnect
+
+# test outputs
+tests/e2e/out/
+test-results/
+tests/fixtures/big.png
+tests/fixtures/huge.png
