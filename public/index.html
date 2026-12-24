@@ -1457,23 +1457,30 @@ const TN_FEATURE_DEFAULTS={
  hashtags:{endpoint:'/api/ai/hashtags',mode:'demo',timeoutMs:20000,maxInputChars:1500,fallbackToDemo:true},
  bgremove:{endpoint:'/api/image/remove-background',mode:'demo',timeoutMs:60000,maxInputBytes:8000000,fallbackToDemo:true}
 };
-const TN_API_SETTINGS=Object.assign({statusEndpoint:'/api/status',statusTtlMs:60000},(window.TN_FEATURE_CONFIG&&window.TN_FEATURE_CONFIG.settings)||{});
+const TN_API_SETTINGS=Object.assign({apiBase:'',statusEndpoint:'/api/status',statusTtlMs:60000},(window.TN_FEATURE_CONFIG&&window.TN_FEATURE_CONFIG.settings)||{});
 const TN_FEATURES={};for(const k in TN_FEATURE_DEFAULTS)TN_FEATURES[k]=Object.assign({},TN_FEATURE_DEFAULTS[k],(window.TN_FEATURE_CONFIG&&window.TN_FEATURE_CONFIG.features&&window.TN_FEATURE_CONFIG.features[k])||{});
+/* API base URL comes from feature-config.js (apiBase); empty = same origin. Only absolute https URLs or same-origin paths are used. */
+const tnUrl=p=>{if(/^https?:\/\//.test(p))return p;const b=String(TN_API_SETTINGS.apiBase||'').replace(/\/+$/,'');return /^https:\/\/[^/\s]+$/.test(b)?b+p:p};
+/* Firebase ID token of the signed-in user (existing Firebase app/auth, no second app). null when signed out. */
+async function tnIdToken(){try{const f=await fbInit();if(f.auth.authStateReady)await f.auth.authStateReady();const u=f.auth.currentUser;return u?await u.getIdToken():null}catch(e){return null}}
+const tnAuth={token:tnIdToken};
 class TnApiError extends Error{constructor(code,msg,status,retryAfter){super(msg||code);this.code=code;this.status=status;this.retryAfter=retryAfter}}
 const TN_DEMO={};
 const demoProvider={name:'demo',live:false,async run(f,input){const fn=TN_DEMO[f];if(!fn)throw new TnApiError('no_demo','No demo provider registered for '+f);return{data:await fn(input),provider:'demo',live:false}}};
 const apiProvider={name:'api',live:true,async run(f,input,opts){const cfg=TN_FEATURES[f];if(!cfg)throw new TnApiError('unknown_feature',f);const ctl=new AbortController();let timedOut=false;const to=setTimeout(()=>{timedOut=true;ctl.abort()},cfg.timeoutMs);if(opts&&opts.signal){if(opts.signal.aborted)ctl.abort();else opts.signal.addEventListener('abort',()=>ctl.abort(),{once:true})}
- let r;try{r=await fetch(cfg.endpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({feature:f,input}),signal:ctl.signal,credentials:'same-origin'})}catch(e){clearTimeout(to);if(opts&&opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');throw new TnApiError(timedOut?'timeout':'unavailable',String(e&&e.message||e))}
+ const tok=await tnAuth.token();if(!tok){clearTimeout(to);throw new TnApiError('auth_required','Sign in required')}
+ let r;try{r=await fetch(tnUrl(cfg.endpoint),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({feature:f,input}),signal:ctl.signal,credentials:'omit'})}catch(e){clearTimeout(to);if(opts&&opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');throw new TnApiError(timedOut?'timeout':'unavailable',String(e&&e.message||e))}
  clearTimeout(to);const ra=+r.headers.get('Retry-After')||0;let j=null;try{j=await r.json()}catch(e){}
- if(r.status==429)throw new TnApiError('rate_limited','Too many requests',429,ra);if(r.status==400||r.status==413||r.status==422)throw new TnApiError('bad_request',(j&&j.error&&j.error.message)||'Bad request',r.status);if(r.status==401||r.status==403)throw new TnApiError('forbidden','Not allowed',r.status);
+ if(r.status==429)throw new TnApiError('rate_limited','Too many requests',429,ra);if(r.status==400||r.status==413||r.status==422)throw new TnApiError('bad_request',(j&&j.error&&j.error.message)||'Bad request',r.status);if(r.status==401)throw new TnApiError('auth_required','Sign in required',401);if(r.status==403)throw new TnApiError('forbidden','Not allowed',r.status);
  if(r.status==404||r.status==405||r.status==501||r.status==503)throw new TnApiError('unavailable','Service unavailable',r.status);if(!r.ok)throw new TnApiError('unavailable','Server error',r.status);
  if(!j||j.ok!==true||typeof j.data!=='object'||j.data===null)throw new TnApiError('bad_response','Unexpected response shape',r.status);return{data:j.data,provider:String(j.provider||'api'),live:true}}};
 let _tnSt=null,_tnStAt=0;
-async function tnApiStatus(force){if(!force&&_tnSt&&Date.now()-_tnStAt<TN_API_SETTINGS.statusTtlMs)return _tnSt;let f={};try{const r=await fetch(TN_API_SETTINGS.statusEndpoint,{cache:'no-store',credentials:'same-origin'});const j=await r.json();if(r.ok&&j&&j.ok===true&&j.features&&typeof j.features=='object')f=j.features}catch(e){}_tnSt=f;_tnStAt=Date.now();return f}
+async function tnApiStatus(force){if(!force&&_tnSt&&Date.now()-_tnStAt<TN_API_SETTINGS.statusTtlMs)return _tnSt;let f={};try{const r=await fetch(tnUrl(TN_API_SETTINGS.statusEndpoint),{cache:'no-store',credentials:'omit'});const j=await r.json();if(r.ok&&j&&j.ok===true&&j.features&&typeof j.features=='object')f=j.features}catch(e){}_tnSt=f;_tnStAt=Date.now();return f}
 async function tnMode(f){const c=TN_FEATURES[f];if(!c||c.mode=='demo')return 'demo';if(c.mode=='api')return 'api';const s=await tnApiStatus();return s[f]===true?'api':'demo'}
-async function tnRun(f,input,opts){const mode=await tnMode(f);if(mode=='api'){try{return Object.assign(await apiProvider.run(f,input,opts),{mode:'api',fellBack:false})}catch(e){const fb=TN_FEATURES[f].fallbackToDemo!==false&&['unavailable','timeout','bad_response'].includes(e.code);if(!fb)throw e;console.warn('[TachiNick API] '+f+' fell back to demo:',e.code);return Object.assign(await demoProvider.run(f,input),{mode:'demo',fellBack:true,reason:e.code})}}return Object.assign(await demoProvider.run(f,input),{mode:'demo',fellBack:false})}
+const tnLast={reason:''};
+async function tnRun(f,input,opts){const mode=await tnMode(f);if(mode=='api'){try{return Object.assign(await apiProvider.run(f,input,opts),{mode:'api',fellBack:false})}catch(e){const fb=TN_FEATURES[f].fallbackToDemo!==false&&['unavailable','timeout','bad_response','auth_required'].includes(e.code);if(!fb)throw e;tnLast.reason=e.code;console.warn('[TachiNick API] '+f+' fell back to demo:',e.code);return Object.assign(await demoProvider.run(f,input),{mode:'demo',fellBack:true,reason:e.code})}}return Object.assign(await demoProvider.run(f,input),{mode:'demo',fellBack:false})}
 const tnBadge=m=>m=='demo'?`<span class="p2demo" title="${tnE(P2.t('ডেমো মোড: লাইভ API নয়, ডিভাইসে চলা ডেমো লজিক','Demo mode: not a live API, local demo logic'))}">DEMO</span>`:'';
-window.TN_API={run:tnRun,mode:tnMode,status:tnApiStatus,register:(f,fn)=>{TN_DEMO[f]=fn},config:TN_FEATURES,providers:{demo:demoProvider,api:apiProvider},badge:tnBadge,Error:TnApiError};
+window.TN_API={auth:tnAuth,lastReason:()=>tnLast.reason,run:tnRun,mode:tnMode,status:tnApiStatus,register:(f,fn)=>{TN_DEMO[f]=fn},config:TN_FEATURES,providers:{demo:demoProvider,api:apiProvider},badge:tnBadge,Error:TnApiError};
 
 /* ===== Smart Text Toolkit (#textkit) — 100% local, text never leaves the browser ===== */
 const TK={MAX:2000000,FAST:400000,
@@ -1859,9 +1866,9 @@ const AI={
   if(c=='aborted')return '';
   return t('কিছু ভুল হয়েছে। আবার চেষ্টা করুন।','Something went wrong. Please try again.')},
  /* paint the DEMO label (in the page title) and the explanatory note; label exists ONLY when the result/provider is demo */
- paint(mode,fell,note,done){const h=document.querySelector('.p2 h1');if(h){const o=h.querySelector('.p2demo');if(o)o.remove();if(mode=='demo')h.insertAdjacentHTML('beforeend',tnBadge('demo'))}
+ paint(mode,fell,note,done,reason){const h=document.querySelector('.p2 h1');if(h){const o=h.querySelector('.p2demo');if(o)o.remove();if(mode=='demo')h.insertAdjacentHTML('beforeend',tnBadge('demo'))}
   const b=document.getElementById('aibar');if(!b)return;
-  if(mode=='demo'){b.hidden=false;b.innerHTML=`<b>${P2.t('ডেমো মোড','Demo mode')}</b> — ${note}${fell?`<br><span class="p2-bad">${P2.t('লাইভ API পাওয়া যায়নি, তাই এই ফলাফল ডেমো লজিক থেকে এসেছে।','The live API could not be reached, so this result came from the demo logic.')}</span>`:''}`}
+  if(mode=='demo'){b.hidden=false;b.innerHTML=`<b>${P2.t('ডেমো মোড','Demo mode')}</b> — ${note}${fell?`<br><span class="p2-bad">${(reason||TN_API.lastReason())=='auth_required'?P2.t('লাইভ এআই ব্যবহার করতে সাইন ইন করুন। এই ফলাফল ডেমো লজিক থেকে এসেছে।','Sign in to use the live AI. This result came from the demo logic.'):P2.t('লাইভ API পাওয়া যায়নি, তাই এই ফলাফল ডেমো লজিক থেকে এসেছে।','The live API could not be reached, so this result came from the demo logic.')}</span>`:''}`}
   else if(mode=='api'&&done){b.hidden=false;b.innerHTML=P2.t('লাইভ API প্রদানকারীর মাধ্যমে প্রক্রিয়া হয়েছে।','Processed by the live API provider.')}
   else b.hidden=true},
  bar:()=>`<div id="aibar" class="p2-aibar" role="note" hidden></div>`,
