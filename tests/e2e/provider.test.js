@@ -45,7 +45,7 @@ let calls0=0;
  s=await session('auto',{'/api/status':r=>r.fulfill({status:200,body:'garbage'})});r=await run(s.pg,'translator',{text:'a'});ok('auto: garbage status -> demo',r.ok&&r.mode=='demo',r);await s.b.close();
  // 6. no secrets / config exposure in the client
  const html=fs.readFileSync(HTML,'utf8'),pub=fs.readFileSync(require('path').resolve(__dirname,'../../public/feature-config.js'),'utf8');
- const noSecret=t=>!/GEMINI_API_KEY\s*[:=]\s*['"]|BGREMOVE_API_KEY\s*[:=]\s*['"]|generativelanguage\.googleapis\.com|api\.remove\.bg|x-goog-api-key/i.test(t);
+ const noSecret=t=>!/GEMINI_API_KEY\s*[:=]\s*['"]|CLEARBACKDROP_API_KEY\s*[:=]\s*['"]|generativelanguage\.googleapis\.com|api\.remove\.bg|x-goog-api-key/i.test(t);
  ok('client HTML has no provider URLs, key names with values, or key headers',noSecret(html));
  const pubCode=pub.replace(/\/\*[\s\S]*?\*\//g,'');
  ok('feature-config.js has no secrets (comments stripped, code only)',noSecret(pub)&&!/apiKey|api_key|secret|token|AIza|Bearer/i.test(pubCode),pubCode);

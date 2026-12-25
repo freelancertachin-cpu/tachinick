@@ -1,3 +1,5 @@
+> The production backend is the Cloudflare Worker in `worker/` (see CLOUDFLARE-WORKER-ARCHITECTURE.md). The `functions/` notes below are historical.
+
 # TachiNick API Integration Architecture
 
 > **Update (API audit branch):** the backend is the Cloudflare Worker `tachinick-api` (`worker/`), not a Firebase Function (`functions/` does not exist in the repository and `firebase.json` has no `/api` rewrite). The contract below (`{feature,input}` → `{ok,data,provider}`) is unchanged; calls now go to `apiBase` from `public/feature-config.js` and carry `Authorization: Bearer <Firebase ID token>`. See CLOUDFLARE-WORKER-ARCHITECTURE.md, COMPLETE-FEATURE-API-MAP.md, FEATURE-INTEGRATION-STATUS.md and OWNER-SECRET-SETUP.md. Where this page mentions Firebase Functions, `TN_*_ENABLED` flags or per-IP limits, the newer documents win.

@@ -29,7 +29,7 @@ Classification: GEMINI · EXTERNAL_API · FIREBASE · LOCAL · HYBRID (local + o
 | 19 | QR Studio | `#qr` | `qrstudio` | LOCAL | generate + scan in browser | qr.test |
 | 20 | Image Compressor | `#compressor` | `compressorPage` | LOCAL | canvas | imgtools.test |
 | 21 | Image Format Converter | `#converter` | `converterPage` | LOCAL | PNG/JPG/WebP in browser | imgtools.test |
-| 22 | Background Remover | `#bgremove` | `bgremovePage` | HYBRID: EXTERNAL_API (remove.bg-compatible, via Worker) + local colour-based removal | `POST /api/image/remove-background`; local tool is colour keying, never labelled AI | bgremove.test, provider.test, Worker tests |
+| 22 | Background Remover | `#bgremove` | `bgremovePage` | HYBRID: EXTERNAL_API (ClearBackdrop, via Worker) + local colour-based removal | `POST /api/image/remove-background`; local tool is colour keying, never labelled AI | bgremove.test, provider.test, Worker tests |
 | 23 | Social Size Guide | `#sizeguide` | `sizeguidePage` | LOCAL | static data + canvas | sizeguide.test |
 | 24 | Hashtag Suggestions | `#hashtags` | `hashtagsPage` | HYBRID: GEMINI + labelled local demo | `POST /api/ai/hashtags`; AI suggestions only, never trend data | hashtags.test, provider.test, Worker tests |
 | 25 | Profile Checklist | `#checklist` | — (Coming Soon, no route) | NOT_READY | not implemented; would be LOCAL | — |

@@ -1,4 +1,4 @@
-// Worker tests. The token check is REAL cryptography (RS256 keys generated here); Gemini / remove.bg / the Google JWK endpoint are MOCKED
+// Worker tests. The token check is REAL cryptography (RS256 keys generated here); Gemini / ClearBackdrop / the Google JWK endpoint are MOCKED
 // (no network). These are therefore NOT live-API tests; see docs/api/FEATURE-INTEGRATION-STATUS.md for the live-test status.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,8 +27,8 @@ const fetchMock = async (url, init) => {
   return upstream(u, init);
 };
 const gem = (text, extra) => async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }], ...(extra || {}) }), { status: 200 });
-const ENV = { GEMINI_API_KEY: 'test-key-not-real', GEMINI_MODEL: 'test-model', FIREBASE_PROJECT_ID: PID };
-const BGENV = { ...ENV, BGREMOVE_API_KEY: 'bg-test-key-not-real' };
+const ENV = { GEMINI_API_KEY: 'test-key-not-real', GEMINI_MODEL: 'test-model', FIREBASE_PROJECT_ID: PID, RATE_LIMITER: { limit: async () => ({ success: true }) } };
+const BGENV = { ...ENV, CLEARBACKDROP_API_KEY: 'bg-test-key-not-real' };
 async function call(path, { method = 'POST', body, tok, env = ENV, ct = 'application/json', origin = ORIGIN, headers = {}, raw } = {}) {
   const h = { ...headers }; if (origin) h.origin = origin; if (ct) h['content-type'] = ct; if (tok !== null) h.authorization = 'Bearer ' + (tok || await token());
   const r = await handle(new Request('https://api.test' + path, { method, headers: h, body: method === 'GET' ? undefined : raw !== undefined ? raw : JSON.stringify(body) }), env, fetchMock);
@@ -44,7 +44,7 @@ test('status: boolean flags only, no secret values, features map', async () => {
   assert.equal(r.status, 200); assert.deepEqual(j.features, { translator: true, writer: true, hashtags: true, bgremove: true });
   const s = JSON.stringify(j); assert.ok(!s.includes('test-key-not-real') && !s.includes('bg-test-key-not-real'));
 });
-test('status: bgremove false without BGREMOVE_API_KEY; all false without Gemini config', async () => {
+test('status: bgremove false without CLEARBACKDROP_API_KEY; all false without Gemini config', async () => {
   reset();
   assert.equal((await call('/api/status', { method: 'GET', tok: null })).j.features.bgremove, false);
   assert.deepEqual((await call('/api/status', { method: 'GET', tok: null, env: {} })).j.features, { translator: false, writer: false, hashtags: false, bgremove: false });
@@ -130,7 +130,7 @@ test('input text is truncated to the documented limit (translator 5000)', async 
 });
 test('missing secrets handled safely: 503 not_configured, nothing leaked, no upstream call', async () => {
   reset();
-  const x = await call('/api/ai/translate', { env: { FIREBASE_PROJECT_ID: PID, GEMINI_MODEL: 'm' }, body: v1('translator', { text: 'x', to: 'en' }) });
+  const x = await call('/api/ai/translate', { env: { FIREBASE_PROJECT_ID: PID, GEMINI_MODEL: 'm', RATE_LIMITER: ENV.RATE_LIMITER }, body: v1('translator', { text: 'x', to: 'en' }) });
   assert.equal(x.r.status, 503); assert.equal(x.j.error.code, 'not_configured'); assert.equal(calls.length, 0);
   const y = await call('/api/image/remove-background', { body: v1('bgremove', { imageBase64: B64(png), mime: 'image/png' }) }); assert.equal(y.r.status, 503); assert.equal(y.j.error.code, 'not_configured');
 });
@@ -164,9 +164,9 @@ test('per-user rate limiter (binding) is honoured and keyed by uid+feature', asy
 });
 test('background removal: PNG/JPEG/WebP accepted, returns transparent-PNG contract, key only in header', async () => {
   for (const [b, m] of [[png, 'image/png'], [jpg, 'image/jpeg'], [webp, 'image/webp']]) {
-    reset(); upstream = async (u, init) => { assert.equal(init.headers['X-Api-Key'], 'bg-test-key-not-real'); assert.ok(!u.includes('bg-test-key')); assert.ok(init.body instanceof FormData); return new Response(png, { status: 200, headers: { 'content-type': 'image/png' } }); };
+    reset(); upstream = async (u, init) => { assert.equal(u, 'https://clearbackdrop.com/api/v1/remove-background'); assert.equal(init.headers['X-API-Key'], 'bg-test-key-not-real'); assert.ok(init.body.get('image')); assert.equal(init.body.get('image_file'), null); assert.ok(!u.includes('bg-test-key')); assert.ok(init.body instanceof FormData); return new Response(png, { status: 200, headers: { 'content-type': 'image/png' } }); };
     const x = await call('/api/image/remove-background', { env: BGENV, body: v1('bgremove', { imageBase64: B64(b), mime: m }) });
-    assert.equal(x.r.status, 200, m); assert.equal(x.j.data.mime, 'image/png'); assert.equal(Buffer.from(x.j.data.imageBase64, 'base64')[1], 0x50); assert.equal(x.j.provider, 'remove.bg');
+    assert.equal(x.r.status, 200, m); assert.equal(x.j.data.mime, 'image/png'); assert.equal(Buffer.from(x.j.data.imageBase64, 'base64')[1], 0x50); assert.equal(x.j.provider, 'clearbackdrop');
   }
 });
 test('background removal rejects: unsupported type, content/type mismatch, bad base64, oversize, missing data, auth', async () => {
@@ -180,10 +180,11 @@ test('background removal rejects: unsupported type, content/type mismatch, bad b
   assert.equal((await go({ imageBase64: B64(png), mime: 'image/png' }, null)).r.status, 401);
   assert.equal(calls.filter((c) => !c.u.includes('service_accounts')).length, 0);
 });
-test('background removal upstream failures: 402/403 -> 503, 429 -> 429, 400 -> 422, 500 -> 502, timeout -> 504, invalid image back -> 502', async () => {
+test('background removal upstream failures: 401/403 -> 503, 429 -> 429, 413/415/422 passed through, 400 -> 502, 500 -> 502, timeout -> 504, invalid image back -> 502', async () => {
   const run = async (up) => { reset(); upstream = up; return (await call('/api/image/remove-background', { env: BGENV, body: v1('bgremove', { imageBase64: B64(png), mime: 'image/png' }) })).r.status; };
-  assert.equal(await run(async () => new Response('{}', { status: 402 })), 503); assert.equal(await run(async () => new Response('{}', { status: 403 })), 503);
-  assert.equal(await run(async () => new Response('{}', { status: 429 })), 429); assert.equal(await run(async () => new Response('{}', { status: 400 })), 422);
+  assert.equal(await run(async () => new Response('{}', { status: 401 })), 503); assert.equal(await run(async () => new Response('{}', { status: 403 })), 503);
+  assert.equal(await run(async () => new Response('{}', { status: 429 })), 429); assert.equal(await run(async () => new Response('{}', { status: 400 })), 502);
+  for (const c of [413, 415, 422]) assert.equal(await run(async () => new Response('{}', { status: c })), c);
   assert.equal(await run(async () => new Response('{}', { status: 500 })), 502); assert.equal(await run(async () => { throw new DOMException('t', 'TimeoutError'); }), 504);
   assert.equal(await run(async () => new Response('<html>', { status: 200, headers: { 'content-type': 'image/png' } })), 502);
   assert.equal(await run(async () => new Response(png, { status: 200, headers: { 'content-type': 'text/html' } })), 502);
@@ -191,4 +192,43 @@ test('background removal upstream failures: 402/403 -> 503, 429 -> 429, 400 -> 4
 test('responses never contain stack traces or secrets, even on unexpected errors', async () => {
   reset(); upstream = async () => { throw new Error('boom with test-key-not-real inside'); };
   const x = await call('/api/ai/write', { body: v1('writer', { text: 'abc' }) }); const s = JSON.stringify(x.j); assert.ok(!s.includes('test-key') && !s.includes('boom') && !s.includes('at '));
+});
+
+test('rate limiter: missing or failing binding fails closed (503), no provider call, status reports it', async () => {
+  const noRl = { GEMINI_API_KEY: ENV.GEMINI_API_KEY, GEMINI_MODEL: 'm', FIREBASE_PROJECT_ID: PID, CLEARBACKDROP_API_KEY: 'x' };
+  const broken = { ...noRl, RATE_LIMITER: { limit: async () => { throw new Error('nope'); } } };
+  for (const env of [noRl, broken]) {
+    reset();
+    const x = await call('/api/ai/write', { env, body: v1('writer', { text: 'abc' }) });
+    assert.equal(x.r.status, 503); assert.equal(calls.filter((c) => !c.u.includes('service_accounts')).length, 0);
+  }
+  const st = await call('/api/status', { method: 'GET', tok: null, env: noRl });
+  assert.equal(st.j.rateLimiting, 'unavailable'); assert.deepEqual(st.j.features, { translator: false, writer: false, hashtags: false, bgremove: false });
+});
+test('rate limiter: 429 carries Retry-After 60, keys are separate per user and per feature, limited call never reaches a provider', async () => {
+  const n = new Map();
+  const env = { ...BGENV, RATE_LIMITER: { limit: async ({ key }) => { n.set(key, (n.get(key) || 0) + 1); return { success: n.get(key) <= 20 }; } } };
+  reset();
+  const w = (o) => call('/api/ai/write', { env, body: v1('writer', { text: 'abc' }), ...o });
+  for (let i = 0; i < 20; i++) assert.equal((await w()).r.status, 200);
+  const before = calls.filter((c) => c.u.includes('generativelanguage')).length;
+  const x = await w(); assert.equal(x.r.status, 429); assert.equal(x.r.headers.get('retry-after'), '60');
+  assert.equal(calls.filter((c) => c.u.includes('generativelanguage')).length, before);
+  assert.equal((await w({ tok: await token({ sub: 'user-2' }) })).r.status, 200);
+  assert.equal((await call('/api/ai/translate', { env, body: v1('translator', { text: 'x', to: 'en' }) })).r.status, 200);
+});
+test('provider quota: Retry-After is taken from X-RateLimit-Reset when Retry-After is absent', async () => {
+  reset(); upstream = async () => new Response('{}', { status: 429, headers: { 'x-ratelimit-reset': '900' } });
+  const x = await call('/api/image/remove-background', { env: BGENV, body: v1('bgremove', { imageBase64: B64(png), mime: 'image/png' }) });
+  assert.equal(x.r.status, 429); assert.equal(x.r.headers.get('retry-after'), '900');
+});
+test('every writer mode builds a distinct prompt; truncated Gemini output is an error, not a partial answer', async () => {
+  const seen = new Set();
+  for (const mode of ['generate', 'rewrite', 'shorten', 'expand', 'grammar', 'caption']) {
+    reset(); const x = await call('/api/ai/write', { body: v1('writer', { text: 'abc', mode }) }); assert.equal(x.r.status, 200, mode);
+    seen.add(JSON.parse(calls.find((c) => c.u.includes('generativelanguage')).init.body).contents[0].parts[0].text.split('.')[0]);
+  }
+  assert.equal(seen.size, 6);
+  reset(); upstream = async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'half' }] }, finishReason: 'MAX_TOKENS' }] }), { status: 200 });
+  assert.equal((await call('/api/ai/write', { body: v1('writer', { text: 'abc' }) })).r.status, 502);
 });

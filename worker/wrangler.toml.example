@@ -1,16 +1,26 @@
-# Copy to wrangler.toml to deploy with `npx wrangler deploy`. Contains NO secrets.
-# Existing secrets (GEMINI_API_KEY, optionally BGREMOVE_API_KEY) stay in Cloudflare; add new ones with `npx wrangler secret put NAME`.
+# Copy to wrangler.toml to deploy with `npx wrangler deploy` (Wrangler 4.36.0 or later). Contains NO secrets.
+# Existing secrets (GEMINI_API_KEY, CLEARBACKDROP_API_KEY) stay in Cloudflare; add new ones with `npx wrangler secret put NAME`.
 name = "tachinick-api"
 main = "src/index.js"
 compatibility_date = "2025-12-01"
 
 [vars]
 FIREBASE_PROJECT_ID = "tachinick-880ab"
-GEMINI_MODEL = "REPLACE_WITH_THE_MODEL_ID_ALREADY_SET_IN_THE_WORKER"   # keep the value that is configured today
+GEMINI_MODEL = "gemini-2.5-flash"   # since 2026-12-01 Google serves this ID with gemini-3.5-flash-lite
 
-# Per-user rate limiting (per Cloudflare location, eventually consistent): 20 requests / 60 s
-[[unsafe.bindings]]
+# Per-user, per-feature rate limiting (per Cloudflare location, eventually consistent): 20 requests / 60 s.
+# REQUIRED: without it the Worker answers 503 instead of calling a paid or quota-limited provider.
+[[ratelimits]]
 name = "RATE_LIMITER"
-type = "ratelimit"
 namespace_id = "1001"
-simple = { limit = 20, period = 60 }
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+[observability]
+enabled = true
+
+  [observability.logs]
+  enabled = true
+  head_sampling_rate = 0.1

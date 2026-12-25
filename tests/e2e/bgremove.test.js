@@ -129,7 +129,7 @@ const msg=pg=>pg.innerText('#bgmsg');
  s=await session('bgremove','api',{'/api/image/remove-background':async r=>{body=JSON.parse(r.request().postData());return J(200,{ok:true,data:{imageBase64:apiPng.toString('base64'),mime:'image/png'},provider:'bgremove'})(r)}});await s.go('bgremove');pg=s.pg;
  ok('API mode (empty): no DEMO label, demo note hidden',(await pg.$$('h1 .p2demo')).length==0&&await pg.evaluate(()=>document.getElementById('aibar').hidden));
  await pg.setInputFiles('#bgfile',F('bg_green.png'));await pg.waitForSelector('#bgapi');
- ok('API mode: privacy notice (image is sent), no colour/tolerance controls, no DEMO label',/sent to the server/.test(await pg.innerText('#bgprivacy'))&&!(await pg.$('#bgtol'))&&(await pg.$$('h1 .p2demo')).length==0);
+ ok('API mode: privacy notice (image is sent), no colour/tolerance controls, no DEMO label',/sent through our server to ClearBackdrop/.test(await pg.innerText('#bgprivacy'))&&!(await pg.$('#bgtol'))&&(await pg.$$('h1 .p2demo')).length==0);
  ok('API mode: download disabled until a result exists',await pg.isDisabled('#bgdl'));
  await pg.click('#bgapi');await pg.waitForSelector('#bgout');
  ok('API request schema: {feature:"bgremove", input:{imageBase64, mime:"image/png", options}}',body.feature=='bgremove'&&body.input.mime=='image/png'&&Buffer.from(body.input.imageBase64,'base64').equals(fs.readFileSync(F('bg_green.png'))),Object.keys(body.input));

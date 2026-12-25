@@ -7,7 +7,7 @@ Legend: **Done** = implemented and verified by the stated tests · **Implemented
 | AI Translator | `#translator` | Implemented, not verified live | Gemini via Worker | `POST /api/ai/translate` | `worker/src/index.js`, `public/index.html`, `public/feature-config.js` | translator.test 54 pass, provider.test, Worker tests (mock Gemini) | Deploy v1 Worker; one real authenticated request |
 | AI Writing Assistant | `#writer` | Implemented, not verified live (all 6 modes + every UI option reach the prompt; client currently only sends `generate`) | Gemini | `POST /api/ai/write` | same | writer.test 48 pass, Worker tests | Deploy Worker; real request. UI offers Generate only today — other modes are Worker-ready but not advertised |
 | Hashtag Generator | `#hashtags` | Implemented, not verified live | Gemini | `POST /api/ai/hashtags` | same | hashtags.test 63 pass, Worker tests | Deploy Worker; real request |
-| Background Remover | `#bgremove` | Implemented, not verified live; **waiting for `BGREMOVE_API_KEY` + vendor approval** | remove.bg-compatible | `POST /api/image/remove-background` | same | bgremove.test 80 pass, Worker tests (mock provider) | Owner: vendor decision + secret. Local colour removal stays and is labelled |
+| Background Remover | `#bgremove` | Implemented, not verified live; needs one signed-in live test | ClearBackdrop | `POST /api/image/remove-background` | same | bgremove.test 80 pass, Worker tests (mock provider) | Owner: vendor decision + secret. Local colour removal stays and is labelled |
 | Username & Handle Finder | `#social` | Done (LOCAL). Availability check **not available** by design | none | none | none | handles.test 75 | None. No official availability API; optional Gemini mode not built |
 | Link in Bio | `#linkinbio` | Done in code; **depends on Phase 3 Rules not yet installed** | Firestore | none | none (Phase 3 merged earlier) | linkinbio.test, Emulator 347 | Owner installs Rules |
 | Visiting Card | `#visitcard` | Done (local export/QR; cloud save uses existing Rules) | Firebase | none | none | visitcard.test, sync-record | none |
@@ -23,7 +23,7 @@ Legend: **Done** = implemented and verified by the stated tests · **Implemented
 |---|---|
 | Firebase ID token on every live request | Implemented (client sends it; Worker verifies it with real RS256 checks, tested with generated keys) |
 | Deployed Worker | **Old flat-contract version is live; v1 is in the repo, not deployed** |
-| Global rate limiting | Binding defined in `wrangler.toml.example`; not yet created on the account. Per-instance fallback is not global |
+| Global rate limiting | Binding is per Cloudflare location and eventually consistent; not an exact global quota |
 | Live authenticated smoke tests | **Not performed** (sandbox cannot reach `workers.dev`; no real Firebase user token available). No feature is claimed live |
 | No API key in browser source / repo | Checked by provider.test (client HTML + feature-config) and a repo grep before the PR |
 

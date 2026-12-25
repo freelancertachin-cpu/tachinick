@@ -4,7 +4,7 @@ Base URL: `https://tachinick-api.begumsohida446.workers.dev`. One Worker, source
 
 ## Deployed state (inspected through the Cloudflare API on 2026-12-23; no secret values were read)
 - Script `tachinick-api`, compatibility date `2025-12-01`, workers.dev subdomain enabled.
-- Bindings: `FIREBASE_PROJECT_ID` (plain text), `GEMINI_MODEL` (plain text), `GEMINI_API_KEY` (secret). No `BGREMOVE_API_KEY`, no rate-limit binding.
+- Bindings: `FIREBASE_PROJECT_ID` (plain text), `GEMINI_MODEL` (plain text), `GEMINI_API_KEY` (secret). `CLEARBACKDROP_API_KEY` (secret). Re-check the dashboard for the current state.
 - The **deployed** script is the older flat-contract version (3 AI routes, `POST {text,...}` → `{ok,text,model}`, `/api/status` without a `features` map, no rate limiting, JWKs fetched on every request, CORS without `firebaseapp.com`, ignores writer mode/keywords/emoji and hashtag language).
 - **The version in this repository (v1) is NOT yet deployed** (this session cannot reach `workers.dev`, so a live smoke test was impossible and the working Worker was not replaced). Deployment steps: see OWNER-SECRET-SETUP.md.
 
@@ -12,11 +12,11 @@ Base URL: `https://tachinick-api.begumsohida446.workers.dev`. One Worker, source
 | Method / path | Auth | Purpose |
 |---|---|---|
 | `GET /` | none | service info |
-| `GET /api/status` | none | booleans only: `features:{translator,writer,hashtags,bgremove}`, `rateLimiting:'binding'|'instance-only'`, legacy flags (`geminiConfigured`, `firebaseProjectConfigured`, `modelConfigured`) |
+| `GET /api/status` | none | booleans only: `features:{translator,writer,hashtags,bgremove}`, `rateLimiting:'binding'|'unavailable'|'instance-only'`, legacy flags (`geminiConfigured`, `firebaseProjectConfigured`, `modelConfigured`) |
 | `POST /api/ai/translate` | Firebase ID token | Gemini translation |
 | `POST /api/ai/write` | Firebase ID token | Gemini writing (6 modes) |
 | `POST /api/ai/hashtags` | Firebase ID token | Gemini hashtag suggestions |
-| `POST /api/image/remove-background` | Firebase ID token | remove.bg-compatible provider |
+| `POST /api/image/remove-background` | Firebase ID token | ClearBackdrop |
 | `OPTIONS *` | none | CORS preflight (204 for allowed origins, 403 otherwise) |
 
 Local tools have no endpoint on purpose.
@@ -41,10 +41,10 @@ Firebase ID token verified in the Worker with WebCrypto: RS256 only, `kid` found
 Allowed origins: `https://tachinick-880ab.web.app`, `https://tachinick-880ab.firebaseapp.com`, `http://localhost:3000`, `:5000`, `http://127.0.0.1:5500`, `:5000`. Other browser origins get 403. Requests without an `Origin` header (curl, servers) are not blocked by CORS; they still need a valid token for every non-status route.
 
 ## Secrets and bindings
-`GEMINI_API_KEY` (secret), `GEMINI_MODEL`, `FIREBASE_PROJECT_ID`, optional `BGREMOVE_API_KEY` (secret), optional `BGREMOVE_API_URL` (default `https://api.remove.bg/v1.0/removebg`), optional `RATE_LIMITER` (Workers Rate Limiting binding). Keys are sent to the providers only in headers, never returned or logged.
+`GEMINI_API_KEY` (secret), `GEMINI_MODEL`, `FIREBASE_PROJECT_ID`, `CLEARBACKDROP_API_KEY` (secret), `RATE_LIMITER` (Workers Rate Limiting binding, required). `ALLOW_MEMORY_RATE_LIMIT=1` enables an in-memory limiter for local development only; never set it in production.
 
 ## Rate limiting
-Per user and feature (`uid:feature`) via the `RATE_LIMITER` binding when present (recommended: 20 requests / 60 s). Cloudflare's binding is per Cloudflare location and eventually consistent, so it is abuse protection, not an exact global quota. Without the binding the Worker uses a per-instance in-memory counter (20/min), which is **not** global; `/api/status` reports which mode is active. Provider 429s are passed through as `429 rate_limited` with `Retry-After`.
+Per user and feature (`uid:feature`) through the `RATE_LIMITER` binding, 20 requests / 60 s, `Retry-After: 60`. If the binding is missing or errors, the Worker fails closed with 503. The binding counts per Cloudflare location and is eventually consistent: abuse protection, not an exact global quota.
 
 ## Errors
 400 `invalid_input`/`invalid_json`, 401 `unauthorized`, 403 `origin_not_allowed`, 404, 405, 413 `too_large`, 415 `unsupported_media_type`, 422 `blocked`, 429 `rate_limited`, 502 `bad_upstream`, 503 `not_configured`, 504 `upstream_timeout` (Gemini 25 s, image provider 55 s), 500 `internal_error`. Messages are fixed strings: no upstream text, stack traces, keys or user content. The Worker does not log request content.
