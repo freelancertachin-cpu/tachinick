@@ -1,7 +1,7 @@
 // Screenshots of a site (live by default) at phone and desktop widths, light and dark. Visits pages only: no sign-in, no uploads.
 const { chromium } = require('playwright'); const fs = require('fs');
 const BASE = process.env.SITE || 'https://tachinick-880ab.web.app/', OUT = process.env.OUT || 'shots';
-const ROUTES = ['', 'translator', 'writer', 'hashtags', 'bgremove', 'linkinbio', 'card', 'favorites', 'history', 'login', 'settings'];
+const ROUTES = ['', 'tools', 'fav', 'history', 'translator', 'writer', 'hashtags', 'bgremove', 'bio', 'linkinbio', 'idcard', 'studio', 'login', 'connect', 'privacy', 'cat-image'];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true }); const b = await chromium.launch(); const report = [];
   for (const [vn, vp] of [['mobile', { width: 390, height: 844 }], ['desktop', { width: 1366, height: 850 }]]) for (const scheme of ['light', 'dark']) {
