@@ -10,7 +10,7 @@ const ROUTES = ['', 'tools', 'fav', 'history', 'translator', 'writer', 'hashtags
     await pg.goto(BASE, { waitUntil: 'load' }); await pg.waitForTimeout(2500);
     const links = await pg.$$eval('a[href^="#"]', (a) => [...new Set(a.map((x) => x.getAttribute('href').slice(1)))]);
     for (const r of ROUTES) {
-      errs = []; await pg.evaluate((h) => { location.hash = h; }, r); await pg.waitForTimeout(1200);
+      errs = []; await pg.evaluate(([h, t]) => { document.documentElement.dataset.theme = t; location.hash = h; }, [r, scheme]); await pg.waitForTimeout(1200); await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);
       const i = await pg.evaluate(() => ({ h1: (document.querySelector('h1') || {}).innerText || '', overflowX: document.documentElement.scrollWidth - innerWidth }));
       const n = `${vn}-${scheme}-${r || 'home'}`; await pg.screenshot({ path: `${OUT}/${n}.jpg`, type: 'jpeg', quality: 60 }); report.push({ n, ...i, errs });
     }
