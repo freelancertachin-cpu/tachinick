@@ -1,0 +1,28 @@
+name: Live smoke test and screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [integration/complete-api-audit]
+    paths: ['tests/live/**', '.github/workflows/live-check.yml']
+permissions:
+  contents: write
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Worker smoke test
+        run: bash tests/live/smoke.sh 2>&1 | tee smoke.log; exit ${PIPESTATUS[0]}
+      - name: Live site screenshots
+        if: always()
+        run: |
+          npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-core >/dev/null
+          node tests/live/shots.js
+      - name: Publish results to a scratch branch
+        if: always()
+        run: |
+          mkdir out && cp -r shots smoke.log out/; cd out
+          git init -q && git checkout -qb ci/live-results && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "live check results"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci/live-results
