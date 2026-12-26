@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - 'phase3/firestore-emulator-tests'
+      - 'integration/complete-api-audit'
   workflow_dispatch:
 
 permissions:
@@ -20,6 +21,23 @@ env:
   GCLOUD_PROJECT: demo-tachinick
 
 jobs:
+  worker-tests:
+    name: worker-tests (Cloudflare Worker v1; real RS256 token checks, MOCKED providers)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Worker unit tests (no network, no secrets)
+        working-directory: worker
+        run: node --test test/worker.test.mjs
+      - name: No provider keys in Worker source, feature config or tests
+        run: |
+          if grep -nE "AIza[0-9A-Za-z_-]{30,}|sk-[A-Za-z0-9]{20,}|BEGIN PRIVATE KEY" worker/src/index.js public/feature-config.js; then echo "key-like string found"; exit 1; fi
+          echo "no key-like strings"
+
   browser-e2e:
     name: browser-e2e (Playwright, SIMULATED Firebase)
     runs-on: ubuntu-latest

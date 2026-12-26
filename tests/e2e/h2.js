@@ -9,7 +9,9 @@ async function session(feature,mode,routes,viewport){
  const cfg={settings:{statusEndpoint:ORIGIN+'/api/status',statusTtlMs:0},features:{[feature]:{mode,endpoint:ORIGIN+ROUTES[feature],timeoutMs:1500}}};
  await pg.addInitScript(c=>{Object.defineProperty(window,'TN_FEATURE_CONFIG',{get:()=>c,set:()=>{},configurable:true})},cfg);
  await s.ctx.route(ORIGIN+'/**',async r=>{const u=new URL(r.request().url());s.net.push('ROUTED '+r.request().method()+' '+u.pathname);const h=(routes||{})[u.pathname];if(!h)return r.fulfill({status:404,body:'{}'});return h(r)});
- await pg.reload();await pg.waitForTimeout(400);return s}
+ await pg.reload();await pg.waitForTimeout(400);
+ /* signed-in user: the live path needs a Firebase ID token; tests inject a fixed one through the documented TN_API.auth hook */
+ await pg.evaluate(()=>{TN_API.auth.token=async()=>'test-token'});return s}
 const J=(status,obj,h)=>r=>r.fulfill({status,contentType:'application/json',headers:Object.assign({'Access-Control-Expose-Headers':'Retry-After'},h||{}),body:JSON.stringify(obj)});
 /* WCAG contrast ratio of an element's text colour against its effective (first non-transparent ancestor) background */
 async function contrast(pg,sel){return pg.evaluate(sel=>{const el=document.querySelector(sel);if(!el)return null;const P=c=>{const m=c.match(/[\d.]+/g).map(Number);return{r:m[0],g:m[1],b:m[2],a:m[3]===undefined?1:m[3]}};
