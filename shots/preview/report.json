@@ -1,0 +1,510 @@
+[
+ {
+  "n": "mobile-light-home",
+  "h1": "Your Name. Your Style.",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-tools",
+  "h1": "Explore Tools",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-fav",
+  "h1": "Saved",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-history",
+  "h1": "History",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-translator",
+  "h1": "AI Translator",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-writer",
+  "h1": "AI Writing Assistant",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-hashtags",
+  "h1": "Hashtag Suggestions",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-bgremove",
+  "h1": "Background Remover",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-bio",
+  "h1": "Bio Studio",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-linkinbio",
+  "h1": "Link in Bio Builder",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-idcard",
+  "h1": "Identity Card",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-studio",
+  "h1": "Digital Identity Studio",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-login",
+  "h1": "Welcome to TachiNick",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-connect",
+  "h1": "Contact & Feedback",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-privacy",
+  "h1": "Privacy Policy",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-cat-image",
+  "h1": "Image Tools",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-light-links",
+  "links": [
+   "home",
+   "tools",
+   "fav",
+   "history",
+   "studio",
+   "developer",
+   "fancy",
+   "gaming",
+   "bio",
+   "qr",
+   "idcard",
+   "cat-create",
+   "cat-text",
+   "cat-image",
+   "cat-social",
+   "cat-brand",
+   "cat-utility",
+   "ideas",
+   "check",
+   "projects",
+   "mission",
+   "symlib",
+   "connect",
+   "help",
+   "privacy",
+   "terms"
+  ]
+ },
+ {
+  "n": "mobile-dark-home",
+  "h1": "Your Name. Your Style.",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-tools",
+  "h1": "Explore Tools",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-fav",
+  "h1": "Saved",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-history",
+  "h1": "History",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-translator",
+  "h1": "AI Translator",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-writer",
+  "h1": "AI Writing Assistant",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-hashtags",
+  "h1": "Hashtag Suggestions",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-bgremove",
+  "h1": "Background Remover",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-bio",
+  "h1": "Bio Studio",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-linkinbio",
+  "h1": "Link in Bio Builder",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-idcard",
+  "h1": "Identity Card",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-studio",
+  "h1": "Digital Identity Studio",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-login",
+  "h1": "Welcome to TachiNick",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-connect",
+  "h1": "Contact & Feedback",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-privacy",
+  "h1": "Privacy Policy",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-cat-image",
+  "h1": "Image Tools",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "mobile-dark-links",
+  "links": [
+   "home",
+   "tools",
+   "fav",
+   "history",
+   "studio",
+   "developer",
+   "fancy",
+   "gaming",
+   "bio",
+   "qr",
+   "idcard",
+   "cat-create",
+   "cat-text",
+   "cat-image",
+   "cat-social",
+   "cat-brand",
+   "cat-utility",
+   "ideas",
+   "check",
+   "projects",
+   "mission",
+   "symlib",
+   "connect",
+   "help",
+   "privacy",
+   "terms"
+  ]
+ },
+ {
+  "n": "desktop-light-home",
+  "h1": "Your Name. Your Style.",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-tools",
+  "h1": "Explore Tools",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-fav",
+  "h1": "Saved",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-history",
+  "h1": "History",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-translator",
+  "h1": "AI Translator",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-writer",
+  "h1": "AI Writing Assistant",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-hashtags",
+  "h1": "Hashtag Suggestions",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-bgremove",
+  "h1": "Background Remover",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-bio",
+  "h1": "Bio Studio",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-linkinbio",
+  "h1": "Link in Bio Builder",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-idcard",
+  "h1": "Identity Card",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-studio",
+  "h1": "Digital Identity Studio",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-login",
+  "h1": "Welcome to TachiNick",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-connect",
+  "h1": "Contact & Feedback",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-privacy",
+  "h1": "Privacy Policy",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-cat-image",
+  "h1": "Image Tools",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-light-links",
+  "links": [
+   "home",
+   "tools",
+   "fav",
+   "history",
+   "studio",
+   "developer",
+   "fancy",
+   "gaming",
+   "bio",
+   "qr",
+   "idcard",
+   "cat-create",
+   "cat-text",
+   "cat-image",
+   "cat-social",
+   "cat-brand",
+   "cat-utility",
+   "ideas",
+   "check",
+   "projects",
+   "mission",
+   "symlib",
+   "connect",
+   "help",
+   "privacy",
+   "terms"
+  ]
+ },
+ {
+  "n": "desktop-dark-home",
+  "h1": "Your Name. Your Style.",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-tools",
+  "h1": "Explore Tools",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-fav",
+  "h1": "Saved",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-history",
+  "h1": "History",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-translator",
+  "h1": "AI Translator",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-writer",
+  "h1": "AI Writing Assistant",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-hashtags",
+  "h1": "Hashtag Suggestions",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-bgremove",
+  "h1": "Background Remover",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-bio",
+  "h1": "Bio Studio",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-linkinbio",
+  "h1": "Link in Bio Builder",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-idcard",
+  "h1": "Identity Card",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-studio",
+  "h1": "Digital Identity Studio",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-login",
+  "h1": "Welcome to TachiNick",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-connect",
+  "h1": "Contact & Feedback",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-privacy",
+  "h1": "Privacy Policy",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-cat-image",
+  "h1": "Image Tools",
+  "overflowX": 0,
+  "errs": []
+ },
+ {
+  "n": "desktop-dark-links",
+  "links": [
+   "home",
+   "tools",
+   "fav",
+   "history",
+   "studio",
+   "developer",
+   "fancy",
+   "gaming",
+   "bio",
+   "qr",
+   "idcard",
+   "cat-create",
+   "cat-text",
+   "cat-image",
+   "cat-social",
+   "cat-brand",
+   "cat-utility",
+   "ideas",
+   "check",
+   "projects",
+   "mission",
+   "symlib",
+   "connect",
+   "help",
+   "privacy",
+   "terms"
+  ]
+ }
+]
