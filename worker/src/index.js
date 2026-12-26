@@ -3,7 +3,7 @@
 // RATE_LIMITER (Workers Rate Limiting binding, required; ALLOW_MEMORY_RATE_LIMIT=1 is for local development only). No secret is ever returned or logged. User content is never logged.
 
 export const VERSION = 'v1';
-const ORIGINS = new Set(['https://tachinick-880ab.web.app', 'https://tachinick-880ab.firebaseapp.com', 'http://localhost:3000', 'http://localhost:5000', 'http://127.0.0.1:5500', 'http://127.0.0.1:5000']);
+const ORIGINS = new Set(['https://tachinick-880ab.web.app', 'https://tachinick-880ab.firebaseapp.com', 'http://localhost:3000', 'http://localhost:5000', 'http://127.0.0.1:5500', 'http://127.0.0.1:5000', 'https://tachinick-880ab--pr1-integration-complete-j05jtrdx.web.app']);
 const JWK_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const LIM = { translator: 5000, writer: 3000, hashtags: 1500, bgremoveBytes: 8000000, jsonText: 40000, jsonImage: 12000000 };
 const ROUTES = {
