@@ -19,6 +19,7 @@ jobs:
           npm i --no-save playwright@1 && npx playwright install --with-deps chromium
           sudo apt-get install -y fonts-noto-core >/dev/null
           node tests/live/shots.js
+          SITE=https://tachinick-880ab--pr1-integration-complete-j05jtrdx.web.app/ OUT=shots/preview node tests/live/shots.js
       - name: Publish results to a scratch branch
         if: always()
         run: |

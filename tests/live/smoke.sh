@@ -15,4 +15,8 @@ chk "preflight from site" 204 "$(code -X OPTIONS -H "Origin: $O" $B/api/ai/trans
 chk "unknown route" 404 "$(code $B/nope)"
 chk "GET on POST route" 405 "$(code $B/api/ai/write)"
 chk "live website up" 200 "$(code $O/)"
+V=https://tachinick-880ab--pr1-integration-complete-j05jtrdx.web.app
+chk "preflight from PR preview" 204 "$(code -X OPTIONS -H "Origin: $V" $B/api/ai/translate)"
+chk "preview website up" 200 "$(code $V/)"
+for a in create-identity text-tools image-tools social-media brand-design everyday-utilities my-workspace account-privacy; do chk "preview art $a" "200 image/webp" "$(curl -s -o /dev/null -w '%{http_code} %{content_type}' --max-time 30 $V/assets/categories/$a.webp)"; done
 echo "LIVE SMOKE: $p passed, $f failed"; [ $f -eq 0 ]
