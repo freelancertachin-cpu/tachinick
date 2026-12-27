@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Unauthenticated smoke test of the deployed Worker. Sends no credentials and uses no provider quota.
+# Unauthenticated smoke test of the deployed Worker. Sends no credentials and uses no provider quota. Run after each Worker deploy.
 B=https://tachinick-api.begumsohida446.workers.dev; O=https://tachinick-880ab.web.app; p=0; f=0
 chk(){ if [ "$2" = "$3" ]; then p=$((p+1)); echo "PASS $1 ($3)"; else f=$((f+1)); echo "FAIL $1: expected $2 got $3"; fi; }
 code(){ curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$@"; }
