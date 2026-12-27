@@ -33,7 +33,7 @@ const pick=async(pg,f)=>{await pg.setInputFiles('#bgfile',f);await pg.waitForTim
  await pg.setViewportSize({width:320,height:700});await pg.click('#bgapi');await pg.waitForSelector('#bgout');
  ok('320px: no horizontal overflow',await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  ok('buttons are at least 40px tall',await pg.evaluate(()=>[...document.querySelectorAll('#bgdl,#bgnew,#bgapi')].every(b=>b.getBoundingClientRect().height>=40)));
- for(const th of ['light','dark']){await setTheme(pg,th);await pg.waitForTimeout(150);const c=[await contrast(pg,'h1'),await contrast(pg,'#bgprivacy'),await contrast(pg,'.p2-pane h3'),await contrast(pg,'#bgmsg')];ok(th+' theme: text contrast >= 4.5:1',c.every(x=>x>=4.5),c)}
+ for(const th of ['light','dark']){await setTheme(pg,th);await pg.waitForTimeout(150);const c=[await contrast(pg,'h1'),await contrast(pg,'#bgprivacy'),await contrast(pg,'.p2-pane h2'),await contrast(pg,'#bgmsg')];ok(th+' theme: text contrast >= 4.5:1',c.every(x=>x>=4.5),c)}
  ok('no page errors',s.errs.length==0,s.errs);await s.b.close();
  // errors are shown as errors: never a fake result
  for(const [n,route,re] of [['503 not_configured',J(503,{ok:false,error:{code:'not_configured'}}),/unavailable on the server/],['404',J(404,{}),/could not be removed/],['network failure',r=>r.abort(),/could not be removed/],['bad shape',J(200,{hello:1}),/could not be removed/],['missing image in data',J(200,{ok:true,data:{},provider:'x'}),/could not be removed/],['429',J(429,{ok:false,error:{code:'rate_limited'}},{'Retry-After':'6'}),/6 seconds/]]){

@@ -7,6 +7,7 @@ on:
     branches:
       - 'phase3/firestore-emulator-tests'
       - 'integration/complete-api-audit'
+      - 'fix/post-release'
   workflow_dispatch:
 
 permissions:
