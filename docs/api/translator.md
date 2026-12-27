@@ -1,5 +1,7 @@
 # AI Translator
 
+> **Current behaviour (overrides the demo notes below):** live AI only. No demo, template or dictionary output; failures and signed-out use show an error. See README.md, "Live-only text tools".
+
 - **Provider:** Google Gemini (generateContent, key in `x-goog-api-key` header)
 - **Client config key:** `translator` in `public/feature-config.js` (default mode `demo`)
 - **Endpoint:** `POST /api/ai/translate` (override per feature with `endpoint` in feature-config; default shown)

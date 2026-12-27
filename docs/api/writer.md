@@ -1,5 +1,7 @@
 # AI Writing Assistant
 
+> **Current behaviour (overrides the demo notes below):** live AI only. No demo, template or dictionary output; failures and signed-out use show an error. See README.md, "Live-only text tools".
+
 - **Provider:** Google Gemini
 - **Client config key:** `writer` in `public/feature-config.js` (default mode `demo`)
 - **Endpoint:** `POST /api/ai/write` (override per feature with `endpoint` in feature-config; default shown)
