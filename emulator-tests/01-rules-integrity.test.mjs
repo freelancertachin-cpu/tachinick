@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { setup, RULES_TEXT, RULES_PATH, md5, ADMIN_UID, seed, readRaw, D, F } from './lib.mjs';
 
 const EXISTING_MD5 = 'b6014529b22288f9b110c6d8059e5d8e'; // the 167-line ruleset supplied by the project owner
-const MERGED_MD5 = '301b33be158780f10cd8a0e8ca7e5d98';   // the approved 228-line merged proposal (incl. D-1)
+const MERGED_MD5 = '77fd278c15e59c9ee6e5507605428be9';   // 228-line merged proposal (D-1 + anonymous-claim denial)
 const START = '    // ================================================================\n    // PHASE 3 ADDITIONS';
 const END = '    // ================================\n    // DEFAULT DENY';
 

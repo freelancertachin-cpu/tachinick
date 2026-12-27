@@ -38,7 +38,7 @@ service cloud.firestore {
     match /slugs/{slug} {
       allow get, list: if false;
       // createdAt is REQUIRED and must be the server time (D-1).
-      allow create: if signedIn() && slugOk(slug)
+      allow create: if signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous' && slugOk(slug)
         && request.resource.data.keys().hasOnly(['uid','createdAt'])
         && request.resource.data.keys().hasAll(['uid','createdAt'])
         && request.resource.data.uid == request.auth.uid

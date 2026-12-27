@@ -154,7 +154,7 @@ service cloud.firestore {
     }
 
     // ================================================================
-    // PHASE 3 ADDITIONS - PROPOSED, NOT DEPLOYED, NOT COMPILED, NOT TESTED
+    // PHASE 3 ADDITIONS - PROPOSED, NOT DEPLOYED (tested in the Firestore Emulator only)
     // Link in Bio public pages. Adds two NEW top-level collections only
     // (slugs, publicPages). Nothing above this line has been changed.
     // Private Phase 3 drafts reuse the existing owner-only rule for
@@ -192,7 +192,7 @@ service cloud.firestore {
     match /slugs/{slug} {
       allow get, list: if false;
       // createdAt is REQUIRED and must be the server time (proposal revision 2; differs from the audited firestore.rules.proposed - see proposal D-1).
-      allow create: if signedIn() && slugOk(slug)
+      allow create: if signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous' && slugOk(slug)
         && request.resource.data.keys().hasOnly(['uid','createdAt'])
         && request.resource.data.keys().hasAll(['uid','createdAt'])
         && request.resource.data.uid == request.auth.uid

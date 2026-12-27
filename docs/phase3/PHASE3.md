@@ -5,6 +5,7 @@ Scope: Username & Handle Idea Finder, Digital Visiting Card, Link in Bio Builder
 ## Status at a glance (read this first)
 - The complete merged rules (`firestore.merged.rules.proposed`, 228 lines) are **PROPOSAL ONLY — NOT DEPLOYED — NOT PRODUCTION-READY**. They have now been compiled and exercised by the real Firestore Emulator (see below).
 - **Real Firestore Emulator tests have been run** on the merged rules: 347 executed, 347 passed, 0 failed (GitHub Actions run 50449383724, commit `97b0c0e`), plus 12/12 negative controls caught and 16/16 browser E2E files passing (the E2E files use a SIMULATED Firebase). Details: `PHASE3-EMULATOR-TEST-REPORT.md`; case list: `PHASE3-TEST-CASES.md`. These are Emulator results only. They do not replace a staging test.
+- Post-release tightening: slug claims are now denied to anonymous-provider accounts (the app never signs anyone in anonymously). Still PROPOSAL ONLY, not deployed; Emulator results for this revision are in the CI run of the post-release branch.
 - `firestore.rules.proposed` (Phase 3 block alone, 61 lines) is still only the standalone fragment; the file that was Emulator-tested is the merged one.
 - **Real Firebase has NOT been tested** (no real sign-in, no real Firestore reads/writes, no real device).
 - The repository/project ZIP does **not** contain the existing Firestore Rules.

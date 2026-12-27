@@ -18,7 +18,7 @@ describe('claim creation (valid)', () => {
     const d = await readRaw(env, 'slugs', 'my-page');
     if (Object.keys(d).sort().join() !== 'createdAt,uid' || typeof d.createdAt.toMillis !== 'function') throw new Error('unexpected stored claim ' + JSON.stringify(d));
   });
-  it('ALLOW (documented limitation): a user signed in with the anonymous provider can claim a slug', async () => { await ok(F.setDoc(SL(db.anonProvider), claim('anon-provider-user'))); });
+  it('DENY: a user signed in with the anonymous provider cannot claim a slug', async () => { await no(F.setDoc(SL(db.anonProvider), claim('anon-provider-user'))); });
 });
 
 describe('D-1: createdAt is mandatory and must equal request.time', () => {

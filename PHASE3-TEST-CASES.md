@@ -128,7 +128,7 @@ Other layers (different from this list): `tests/e2e/*.test.js` browser tests use
 ### claim creation (valid) (3)
 1. ALLOW: signed-in user claims a valid slug with {uid, createdAt: serverTimestamp()}
 2. ALLOW: the stored claim has exactly the keys uid and createdAt, and createdAt is a real timestamp
-3. ALLOW (documented limitation): a user signed in with the anonymous provider can claim a slug
+3. DENY: a user signed in with the anonymous provider cannot claim a slug
 
 ### D-1: createdAt is mandatory and must equal request.time (14)
 1. DENY: createdAt missing

@@ -18,6 +18,7 @@ MUTANTS = [
  ('publicPages-list-open', "publicPages: anyone may LIST", [("allow get: if true;\n      allow list: if false;", "allow get, list: if true;")]),
  ('slug-delete-any-owner', "slugs delete: not restricted to the owner",
   [("allow delete: if signedIn() && resource.data.uid == request.auth.uid\n        && !existsAfter", "allow delete: if signedIn()\n        && !existsAfter")]),
+ ('anonymous-claim-allowed', "slugs create: anonymous-provider accounts may claim slugs again", [(" && request.auth.token.firebase.sign_in_provider != 'anonymous'", "")]),
  ('no-orphan-guard', "slugs delete: orphan guard (existsAfter) removed",
   [("\n        && !existsAfter(/databases/$(database)/documents/publicPages/$(slug));", ";")]),
  ('page-write-any-signed-in', "publicPages write: slug ownership check removed",
