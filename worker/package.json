@@ -1,0 +1,1 @@
+{ "name": "tachinick-api-worker", "private": true, "type": "module", "version": "1.0.0", "scripts": { "test": "node --test test/worker.test.mjs" } }

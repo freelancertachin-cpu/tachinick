@@ -1,14 +1,13 @@
-/* TachiNick feature configuration (safe to edit; contains NO secrets).
-   mode: 'demo' = local demo provider only
-         'api'  = call the backend endpoint; falls back to demo if the backend is unreachable/not configured
-         'auto' = ask GET /api/status which features are live; use API only when the backend reports true
-   API keys live ONLY in the backend environment (see docs/api/README.md). */
+/* TachiNick feature configuration (safe to edit; contains NO secrets, keys or private credentials).
+   apiBase: the Cloudflare Worker that hosts the API ("" = same origin). Must be an absolute https URL without a path.
+   All four features are live-only: an API error is shown as an error, never replaced by local or demo output.
+   Every live request carries the signed-in user's Firebase ID token (Authorization: Bearer ...). Keys live ONLY in Cloudflare Worker secrets. */
 window.TN_FEATURE_CONFIG={
-  settings:{statusEndpoint:'/api/status',statusTtlMs:60000},
+  settings:{apiBase:'https://tachinick-api.begumsohida446.workers.dev'},
   features:{
-    translator:{mode:'demo'},
-    writer:{mode:'demo'},
-    hashtags:{mode:'demo'},
-    bgremove:{mode:'demo'}
+    translator:{endpoint:'/api/ai/translate'},
+    writer:{endpoint:'/api/ai/write'},
+    hashtags:{endpoint:'/api/ai/hashtags'},
+    bgremove:{endpoint:'/api/image/remove-background'}
   }
 };

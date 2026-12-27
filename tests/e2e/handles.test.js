@@ -1,4 +1,4 @@
-// Username & Handle Idea Finder (#social): local demo provider; ideas only (never availability); formatting; copy/favorites; states; bn/en; themes; mobile.
+// Username & Handle Idea Finder (#social): local rule-based generator; ideas only (never availability); formatting; copy/favorites; states; bn/en; themes; mobile.
 const {open,ok,done}=require('./h');const {contrast,setTheme}=require('./h2');
 const ideas=pg=>pg.$$eval('.p2-hdin',e=>e.map(x=>x.value));
 (async()=>{
@@ -6,7 +6,7 @@ const ideas=pg=>pg.$$eval('.p2-hdin',e=>e.map(x=>x.value));
  const net=[];pg.on('request',r=>{if(!/^(file|data|blob):/.test(r.url())&&!/fonts\.(googleapis|gstatic)\.com/.test(r.url()))net.push(r.url())});
  const gen=async o=>{if(o.name!==undefined)await pg.fill('#hdname',o.name);if(o.niche!==undefined)await pg.fill('#hdniche',o.niche);if(o.style)await pg.selectOption('#hdstyle',o.style);if(o.platform)await pg.selectOption('#hdplat',o.platform);if(o.sep)await pg.selectOption('#hdsep',o.sep);if(o.n)await pg.selectOption('#hdn',String(o.n));await pg.click('#hdgo');await pg.waitForSelector('#hdgo:not([disabled])');await pg.waitForTimeout(80);return ideas(pg)};
  ok('route #social renders "Username & Handle Ideas"',/Username & Handle Ideas/.test(await pg.innerText('h1')));
- ok('DEMO label present (demo provider)',(await pg.$$('h1 .p2demo')).length==1);
+ ok('no DEMO label (rule-based local tool)',(await pg.$$('.p2demo')).length==0);
  ok('registry: social is ready, category create',await pg.evaluate(()=>{const t=TN_TOOLS.find(x=>x.id=='social');return t.availability=='ready'&&t.category=='create'}));
  const t0=await pg.innerText('.p2');
  ok('page states "ideas only" and "availability NOT checked"',/ideas only/i.test(t0)&&/Availability has NOT been checked/.test(t0));
@@ -84,7 +84,7 @@ const ideas=pg=>pg.$$eval('.p2-hdin',e=>e.map(x=>x.value));
  ok('error state: rate limit shown with retry seconds, no results, nothing hidden by fallback',/Too many requests/.test(await pg.innerText('#hdmsg'))&&/7 seconds/.test(await pg.innerText('#hdmsg'))&&(await ideas(pg)).length==0);
  await pg.evaluate(()=>{TN_API.register('handles',async()=>{throw new Error('boom')})});await pg.click('#hdgo');await pg.waitForTimeout(150);ok('error state: generic failure message',/Something went wrong/.test(await pg.innerText('#hdmsg')));
  await pg.evaluate(()=>{TN_API.register('handles',async i=>HD.gen(i))});
- ok('provider mode is demo and no network request was made during all generation',await pg.evaluate(()=>TN_API.mode('handles').then(m=>m=='demo'))&&net.length==0,net);
+ ok('provider mode is local and no network request was made during all generation',await pg.evaluate(()=>TN_API.run('handles',{name:'ab',niche:'',style:'clean',platform:'instagram',sep:'auto',count:5,seed:1}).then(m=>m.mode=='local'))&&net.length==0,net);
  // bengali UI
  await pg.evaluate(()=>setLang('bn'));await pg.waitForTimeout(250);await pg.fill('#hdname','Rahim Khan');await pg.click('#hdgo');await pg.waitForTimeout(150);
  const bn=await pg.innerText('.p2');

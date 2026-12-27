@@ -1,3 +1,5 @@
+> Release update: Translator, Writer, Hashtags and Background Remover are live-only. Every Demo Mode described below is historical and has been removed from the app.
+
 # TachiNick expansion — implementation notes
 
 ## Phase 0 — Baseline audit
