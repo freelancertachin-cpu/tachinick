@@ -1,4 +1,5 @@
 > Release update: Translator, Writer, Hashtags and Background Remover are live-only. Every Demo Mode described below is historical and has been removed from the app.
+> Design restoration: the original homepage design from commit 45213bd (animated hero, marquee, banner slider, scroll reveal) is back. It was removed in 2ce32d5. Live-only API behaviour is unchanged. `tests/e2e/home-design.test.js` guards it.
 
 # TachiNick expansion — implementation notes
 
