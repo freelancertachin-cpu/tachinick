@@ -814,6 +814,7 @@ HTML ফাইল নামান|Download HTML file
 পরীক্ষার লেখা|Text to check
 মতামত|Feedback
 মূল অংশে যান|Skip to content
+বায়োর ধরন|Bio type
 ধরন|Type
 ডিসপ্লে নাম|Display name
 শর্ট বায়ো|Short bio
@@ -1095,7 +1096,7 @@ function modal(h){const o=document.createElement('div');o.className='ov';o.inner
 function biostudio(){const S=BS,sv=()=>{try{localStorage.tn_bs=JSON.stringify({...S,list:[],vibe:null})}catch(e){}};
 const chips=(arr,sel,k)=>arr.map(x=>`<button class="cb ${sel(x)?'on':''}" data-${k}="${esc(x)}" aria-pressed="${!!sel(x)}">${x}</button>`).join('');
 app.innerHTML=`<div class="w pg bsx"><div class="cr"><a href="#studio" data-go="studio">স্টুডিও</a> / বায়ো স্টুডিও</div><h1>বায়ো স্টুডিও</h1><p class="mut">টেক্সট, স্ক্রিনশট বা কুইজ থেকে আপনার ভাইব অনুযায়ী বায়ো তৈরি করুন।</p>
-<div class="tb" role="tablist"><button data-tab="text" class="${S.tab=='text'?'on':''}">টেক্সট</button><button data-tab="shot" class="${S.tab=='shot'?'on':''}">স্ক্রিনশট</button><button data-tab="quiz" class="${S.tab=='quiz'?'on':''}">কুইজ</button></div>
+<div class="tb" role="group" aria-label="বায়োর ধরন"><button data-tab="text" class="${S.tab=='text'?'on':''}">টেক্সট</button><button data-tab="shot" class="${S.tab=='shot'?'on':''}">স্ক্রিনশট</button><button data-tab="quiz" class="${S.tab=='quiz'?'on':''}">কুইজ</button></div>
 <div class="gl" id="pn"></div>
 <div class="gl"><div class="lb">টোন (সর্বোচ্চ ২টি)</div><div class="cw" id="c1">${chips(TON,x=>S.tones.includes(x),'tn')}</div><div class="lb">প্ল্যাটফর্ম</div><div class="cw" id="c2">${chips(Object.keys(PLT),x=>S.plat==x,'pl')}</div><div class="lb">ভাষা</div><div class="cw" id="c3">${[['bn','বাংলা'],['bnl','Banglish'],['en','English']].map(([a,b])=>`<button class="cb ${S.lang==a?'on':''}" data-lg2="${a}">${b}</button>`).join('')}</div><div class="lb">মোড</div><div class="cw" id="c4">${[['standard','Standard'],['roast','Roast'],['emoji','Emoji-only'],['one','One-line'],['story','Mini story'],['aesthetic','Aesthetic']].map(([a,b])=>`<button class="cb ${S.mode==a?'on':''}" data-md="${a}">${b}</button>`).join('')}</div><div id="c5"></div><label class="fl">ইমোজি লেভেল<input type="range" min="0" max="3" value="${S.em}" id="emr"></label></div>
 <div id="rs"></div><p class="mut" style="font-size:13px">বায়ো আপনার ডিভাইসেই টেমপ্লেট থেকে তৈরি হয় (এটি এআই নয়)। নাম ও লেখা কোথাও পাঠানো হয় না।</p></div>`;
@@ -1580,7 +1581,7 @@ function imgTool(mode){const cmp=mode=='compress',route=cmp?'compressor':'conver
   const title=cmp?t('ইমেজ কম্প্রেসার','Image Compressor'):t('ইমেজ ফরম্যাট কনভার্টার','Image Format Converter'),desc=cmp?t('ছবির ফাইল সাইজ কমান। ছবি আপনার ব্রাউজারেই প্রসেস হয়, কোথাও আপলোড হয় না।','Reduce an image file size. The image is processed in your browser and never uploaded.'):t('PNG, JPG ও WebP-এর মধ্যে ছবি রূপান্তর করুন। ছবি আপনার ব্রাউজারেই প্রসেস হয়, কোথাও আপলোড হয় না।','Convert images between PNG, JPG and WebP. The image is processed in your browser and never uploaded.');
   const lossy=outType()!='image/png',jp=outType()=='image/jpeg';
   let body='';
-  if(!S.file){body=`<div class="p2-drop${S.drag?' on':''}" id="imdrop" tabindex="0" role="button" aria-label="${tnE(t('ছবি বেছে নিন','Choose an image'))}"><b>${t('ছবি বেছে নিন বা এখানে ছেড়ে দিন','Choose an image or drop it here')}</b><span class="mut">JPG, PNG, WebP, GIF, BMP, AVIF · ${t('সর্বোচ্চ ২৫ MB','up to 25 MB')}</span><span class="p2-s mut" style="display:block;margin-top:8px">${t('ছবি আপনার ডিভাইসেই থাকে, কোনো সার্ভারে যায় না।','Your image stays on your device and is not sent to any server.')}</span></div>${S.busy?`<p class="p2-busy" role="status"><i></i>${t('ছবি পড়া হচ্ছে…','Reading image…')}</p>`:''}${S.err?`<div class="wn" role="alert">${tnE(S.err)}</div>`:''}`}
+  if(!S.file){body=`<div class="p2-drop${S.drag?' on':''}" id="imdrop" tabindex="0" role="button"><b>${t('ছবি বেছে নিন বা এখানে ছেড়ে দিন','Choose an image or drop it here')}</b><span class="mut">JPG, PNG, WebP, GIF, BMP, AVIF · ${t('সর্বোচ্চ ২৫ MB','up to 25 MB')}</span><span class="p2-s mut" style="display:block;margin-top:8px">${t('ছবি আপনার ডিভাইসেই থাকে, কোনো সার্ভারে যায় না।','Your image stays on your device and is not sent to any server.')}</span></div>${S.busy?`<p class="p2-busy" role="status"><i></i>${t('ছবি পড়া হচ্ছে…','Reading image…')}</p>`:''}${S.err?`<div class="wn" role="alert">${tnE(S.err)}</div>`:''}`}
   else{const fmtOpts=cmp?[['same',t('মূলের মতো','Same as original')],['jpeg','JPG'],['webp','WebP'+(S.webp?'':' ('+t('অনুপলব্ধ','unavailable')+')')],['png','PNG']]:[['png','PNG'],['jpeg','JPG'],['webp','WebP'+(S.webp?'':' ('+t('অনুপলব্ধ','unavailable')+')')]];
    body=`<div class="p2-two"><div class="p2-pane"><h2>${t('মূল ছবি','Original')} · ${tnE(S.file.name)}</h2><div class="p2-pv"><img src="${S.origUrl}" alt="${tnE(t('মূল ছবির প্রিভিউ','Original preview'))}"></div></div><div class="p2-pane"><h2>${t('ফলাফল','Result')}</h2><div class="p2-pv" id="imnew" aria-live="polite"></div></div></div>
    <div class="p2-grp"><div class="p2-row"><label class="p2-l2">${t('আউটপুট ফরম্যাট','Output format')}<select id="imfmt">${fmtOpts.map(([v,l])=>`<option value="${v}" ${v==S.fmt?'selected':''} ${v=='webp'&&!S.webp?'disabled':''}>${l}</option>`).join('')}</select></label>
@@ -2022,7 +2023,7 @@ function bgremovePage(){
  const PV={checker:'',white:'background:#fff',black:'background:#000',blue:'background:#2B4BDB'};
  const signin=()=>`<p id="bgauth" class="wn">${t('এই ফিচারটি ব্যবহার করতে সাইন ইন করতে হবে।','You need to sign in to use this feature.')}</p>${AI.signin('auth_required')}`;
  const view=()=>{
-  const drop=`<div class="p2-drop${S.drag?' on':''}" id="bgdrop" tabindex="0" role="button" aria-label="${tnE(t('ছবি বেছে নিন','Choose an image'))}"><b>${t('ছবি বেছে নিন বা এখানে ছেড়ে দিন','Choose an image or drop it here')}</b><span class="mut">JPG, PNG, WebP · ${t(`সর্বোচ্চ ${mb()} MB`,`up to ${mb()} MB`)}</span></div><input type="file" id="bgfile" accept="image/png,image/jpeg,image/webp" hidden>`;
+  const drop=`<div class="p2-drop${S.drag?' on':''}" id="bgdrop" tabindex="0" role="button"><b>${t('ছবি বেছে নিন বা এখানে ছেড়ে দিন','Choose an image or drop it here')}</b><span class="mut">JPG, PNG, WebP · ${t(`সর্বোচ্চ ${mb()} MB`,`up to ${mb()} MB`)}</span></div><input type="file" id="bgfile" accept="image/png,image/jpeg,image/webp" hidden>`;
   const privacy=`<p class="mut p2-s" id="bgprivacy" style="font-size:13px">${t('ছবিটি আমাদের সার্ভার হয়ে তৃতীয় পক্ষের সেবা ClearBackdrop-এ পাঠানো হয়। সংবেদনশীল ছবি আপলোড করবেন না।','Your image is sent through our server to ClearBackdrop, a third-party service. Do not upload sensitive images.')}</p>`;
   let body;
   if(!S.file)body=drop+privacy;
