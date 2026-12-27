@@ -11,7 +11,7 @@
 
 ## Request schema (`input`)
 ```json
-{ "imageBase64": "raw base64 (no data: prefix)", "mime": "image/png | image/jpeg | image/webp"}; ignored by the backend" }
+{ "imageBase64": "raw base64 (no data: prefix)", "mime": "image/png | image/jpeg | image/webp" }
 ```
 
 ## Response schema (`data`)
@@ -24,5 +24,5 @@ Live API only. A signed-out user is asked to sign in; API, quota and network err
 
 ## Integration steps
 1. Add the secret `CLEARBACKDROP_API_KEY` to the Worker and deploy it with the `RATE_LIMITER` binding (`worker/wrangler.toml.example`).
-2. Keep `"bgremove": { "mode": "auto" }` in `public/feature-config.js`.
+2. Keep the `bgremove` endpoint in `public/feature-config.js`.
 3. Verify `GET /api/status` → `features.bgremove === true`, then try one image while signed in.
