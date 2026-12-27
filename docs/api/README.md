@@ -72,3 +72,7 @@ Rate limiting: sliding window per client IP **per feature**, `TN_RATE_LIMIT_MAX`
 ## Per-feature docs
 
 [translator](translator.md) · [writer](writer.md) · [hashtags](hashtags.md) · [bg-remover](bgremove.md)
+
+## Live-only text tools
+
+Translator, Writer and Hashtags never show demo or template output. If a call fails or the user is signed out, the page shows the error. Writer modes: generate, rewrite, grammar, expand, summarize; types add product, marketing, facebook, instagram; `lang` also accepts `banglish` and `auto`. Translator accepts `from: auto` and the language codes listed in `LANGS`. Hashtags `lang` accepts `bn`, `en`, `both`. This section supersedes earlier demo-fallback notes for these three.

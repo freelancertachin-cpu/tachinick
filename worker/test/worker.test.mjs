@@ -2,7 +2,7 @@
 // (no network). These are therefore NOT live-API tests; see docs/api/FEATURE-INTEGRATION-STATUS.md for the live-test status.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handle, verifyFirebaseToken, cleanHashtags, _resetJwkCache } from '../src/index.js';
+import { handle, verifyFirebaseToken, cleanHashtags, buildWrite, buildTranslate, buildHashtags, _resetJwkCache } from '../src/index.js';
 
 const PID = 'tachinick-880ab', ORIGIN = 'https://tachinick-880ab.web.app';
 const b64u = (b) => Buffer.from(b).toString('base64url');
@@ -231,4 +231,20 @@ test('every writer mode builds a distinct prompt; truncated Gemini output is an 
   assert.equal(seen.size, 6);
   reset(); upstream = async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'half' }] }, finishReason: 'MAX_TOKENS' }] }), { status: 200 });
   assert.equal((await call('/api/ai/write', { body: v1('writer', { text: 'abc' }) })).r.status, 502);
+});
+
+test('writer prompts: new types, summarize, Banglish and same-as-input language', () => {
+  assert.match(buildWrite({ text: 'x', type: 'product' }).user, /product description/);
+  assert.match(buildWrite({ text: 'x', type: 'facebook', lang: 'banglish' }).user, /Facebook post[\s\S]*Banglish/);
+  const s = buildWrite({ text: 'x', mode: 'summarize', lang: 'auto', tone: 'casual' }).user;
+  assert.match(s, /Summarize[\s\S]*same language and script/);
+  assert.doesNotMatch(s, /Tone:/);
+  assert.match(buildWrite({ text: 'x', type: 'constructor' }).user, /short profile bio/);
+});
+test('translator and hashtag prompts: auto-detect, other languages, mixed tags', () => {
+  const t = buildTranslate({ text: 'x', from: 'auto', to: 'ar' }).user;
+  assert.match(t, /detect the source language/);
+  assert.match(t, /into Arabic/);
+  assert.match(t, /URLs/);
+  assert.match(buildHashtags({ text: 'x', lang: 'both', platform: 'tiktok' }).user, /tiktok[\s\S]*mix of roughly half/);
 });

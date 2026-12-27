@@ -9,9 +9,15 @@ const LIM = { translator: 5000, writer: 3000, hashtags: 1500, bgremoveBytes: 800
 const ROUTES = {
   '/api/ai/translate': 'translator', '/api/ai/write': 'writer', '/api/ai/hashtags': 'hashtags', '/api/image/remove-background': 'bgremove'
 };
-const LANGS = { bn: 'Bengali (Bangla)', en: 'English' };
-const WMODES = ['generate', 'rewrite', 'shorten', 'expand', 'grammar', 'caption'];
-const WTYPES = ['bio', 'caption', 'description', 'about', 'post', 'intro'];
+const LANGS = {
+  bn: 'Bengali (Bangla)', en: 'English', banglish: 'Banglish (Bengali written in Latin letters)', hi: 'Hindi', ur: 'Urdu', ar: 'Arabic', es: 'Spanish', fr: 'French', de: 'German',
+  it: 'Italian', pt: 'Portuguese', ru: 'Russian', tr: 'Turkish', ms: 'Malay', id: 'Indonesian', zh: 'Chinese (Simplified)', ja: 'Japanese', ko: 'Korean'
+};
+const WMODES = ['generate', 'rewrite', 'shorten', 'summarize', 'expand', 'grammar', 'caption'];
+const WTYPES = {
+  bio: 'short profile bio', caption: 'social media caption', description: 'professional description', about: 'about section', post: 'short social media post', intro: 'short introduction',
+  product: 'product description', marketing: 'piece of marketing copy', facebook: 'Facebook post', instagram: 'Instagram post with a caption style and a few hashtags at the end'
+};
 
 export class ApiError extends Error { constructor(status, code, message, extra) { super(message || code); this.status = status; this.code = code; this.extra = extra || {}; } }
 
@@ -88,39 +94,42 @@ export function buildTranslate(i) {
   const text = clean(i.text, LIM.translator).trim();
   const from = i.from || i.sourceLanguage, to = i.to || i.targetLanguage;
   if (!text) throw new ApiError(400, 'invalid_input', 'text is required');
-  const f = LANGS[from] || (from ? clean(from, 40) : ''), t = LANGS[to] || clean(to || 'English', 40);
+  const f = from === 'auto' ? '' : LANGS[from] || (from ? clean(from, 40) : ''), t = LANGS[to] || clean(to || 'English', 40);
   if (!t) throw new ApiError(400, 'invalid_input', 'target language is required');
-  return { sys: SYS, user: `Translate the text in <data> ${f ? 'from ' + f + ' ' : '(detect the source language) '}into ${t}. Keep meaning, tone, names, numbers, emoji and line breaks. Do not add or omit content.\n<data>\n${text}\n</data>`, temperature: 0.2 };
+  return { sys: SYS, user: `Translate the text in <data> ${f ? 'from ' + f + ' ' : '(detect the source language; it may be Bengali typed in Latin letters) '}into ${t}. Read the whole text for context and write it the way a fluent native speaker would, not word for word. Keep the meaning and tone. Keep names, numbers, URLs, email addresses, @mentions, hashtags, code, technical terms, emoji, formatting and line breaks. Do not add or omit content.\n<data>\n${text}\n</data>`, temperature: 0.2 };
 }
 export function buildWrite(i) {
   const text = clean(i.text, LIM.writer).trim();
   if (!text) throw new ApiError(400, 'invalid_input', 'text is required');
   const mode = i.mode == null ? 'generate' : String(i.mode);
   if (!WMODES.includes(mode)) throw new ApiError(400, 'invalid_input', 'unsupported mode');
-  const type = WTYPES.includes(i.type) ? i.type : 'bio';
-  const lang = LANGS[i.lang] || LANGS[i.language] || 'English';
+  const type = Object.hasOwn(WTYPES, i.type) ? i.type : 'bio';
+  const want = i.lang || i.language;
+  const lang = want === 'auto' ? 'the same language and script as the text in <data>' : LANGS[want] || 'English';
   const tone = clean(i.tone || 'friendly', 40), name = clean(i.name, 60).trim(), kw = clean(i.keywords, 200).trim();
   const emoji = i.emoji === false ? 'Do not use emoji.' : 'A few fitting emoji are allowed.';
   const variant = Math.max(0, Math.min(20, Number(i.variant) || 0));
   const task = {
-    generate: `Write a ${type} for the topic/context in <data>.`,
+    generate: `Write a ${WTYPES[type]} for the topic/context in <data>. Do not invent prices, statistics, awards, dates or claims that are not given.`,
     rewrite: 'Rewrite the text in <data> with clearer, better wording and the same meaning.',
     shorten: 'Shorten the text in <data>, keeping the key message.',
+    summarize: 'Summarize the text in <data> in a few sentences, covering only what it says.',
     expand: 'Expand the text in <data> with relevant detail, without inventing facts about real people.',
-    grammar: 'Correct spelling, grammar and punctuation in the text in <data>. Change nothing else.',
+    grammar: 'Correct spelling, grammar, punctuation and sentence structure in the text in <data>. Keep its meaning and voice.',
     caption: 'Write a social media caption for the topic/context in <data>.'
   }[mode];
-  const extras = [name ? `Name/brand: ${name}.` : '', kw ? `Include these keywords naturally: ${kw}.` : '', mode === 'grammar' ? '' : `Tone: ${tone}.`, `Output language: ${lang}.`, emoji, variant ? `This is variation #${variant}: make it clearly different from earlier versions.` : ''].filter(Boolean).join(' ');
-  return { sys: SYS, user: `${task} ${extras}\n<data>\n${text}\n</data>`, temperature: mode === 'grammar' ? 0.1 : mode === 'shorten' ? 0.3 : 0.8 };
+  const keepTone = mode === 'grammar' || mode === 'summarize';
+  const extras = [name ? `Name/brand: ${name}.` : '', kw ? `Include these keywords naturally: ${kw}.` : '', keepTone ? '' : `Tone: ${tone}.`, `Output language: ${lang}.`, keepTone ? '' : emoji, variant ? `This is variation #${variant}: make it clearly different from earlier versions.` : ''].filter(Boolean).join(' ');
+  return { sys: SYS, user: `${task} ${extras}\n<data>\n${text}\n</data>`, temperature: mode === 'grammar' ? 0.1 : mode === 'shorten' || mode === 'summarize' ? 0.3 : 0.8 };
 }
 export function buildHashtags(i) {
   const text = clean(i.text, LIM.hashtags).trim();
   if (!text) throw new ApiError(400, 'invalid_input', 'text is required');
   const count = Math.max(3, Math.min(30, Math.floor(Number(i.count) || 10)));
-  const lang = i.lang === 'bn' ? 'Bengali (Bangla) script' : i.lang === 'en' ? 'English' : 'the same language as the text (Bengali or English)';
+  const lang = i.lang === 'bn' ? 'in Bengali (Bangla) script' : i.lang === 'en' ? 'in English' : i.lang === 'both' ? 'as a mix of roughly half Bengali-script and half English tags' : 'in the same language as the text (Bengali or English)';
   const platform = clean(i.platform || 'social media', 40);
   const variant = Math.max(0, Math.min(20, Number(i.variant) || 0));
-  return { sys: SYS, user: `Suggest ${count} relevant, non-spammy hashtags for ${platform}, written in ${lang}, for the topic/caption in <data>. These are suggestions only, not trend data. Return JSON {"hashtags":["word", ...]} with words only (no # sign, no spaces).${variant ? ` Variation #${variant}: avoid the most obvious choices.` : ''}\n<data>\n${text}\n</data>`, temperature: 0.8, json: true, count };
+  return { sys: SYS, user: `Suggest ${count} relevant, non-spammy hashtags for ${platform}, written ${lang}, for the topic/caption in <data>. Base them on what the content is actually about, fit the habits of ${platform}, and mix specific niche tags with a few broad ones. No near-duplicates. These are suggestions only, not trend data. Return JSON {"hashtags":["word", ...]} with words only (no # sign, no spaces).${variant ? ` Variation #${variant}: avoid the most obvious choices.` : ''}\n<data>\n${text}\n</data>`, temperature: 0.8, json: true, count };
 }
 export function cleanHashtags(list, count) {
   const out = [], seen = new Set();

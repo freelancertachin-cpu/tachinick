@@ -1376,14 +1376,14 @@ const TN_RAW=[
  ['symbols','text','frame','সিম্বল মিক্সার','Symbol Mixer','নামের চারপাশে সুন্দর সিম্বল ফ্রেম।','Decorative symbol frames around a name.','frame decorate emoji symbol ফ্রেম সিম্বল','text symbols offline','ready'],
  ['symlib','text','star','সিম্বল লাইব্রেরি','Symbol Library','গেমিং সিম্বল, ডেকোরেশন ও সেপারেটর, ট্যাপ করে কপি।','Gaming symbols, decorations and separators, tap to copy.','symbols copy paste aesthetic separator সিম্বল কপি','text symbols offline','ready'],
  ['textkit','text','list','স্মার্ট টেক্সট টুলকিট','Smart Text Toolkit','শব্দ ও অক্ষর গণনা, কেস পরিবর্তন, টেক্সট পরিষ্কার।','Word and character counter, case converter, text cleaner.','word counter character counter case converter remove duplicate lines শব্দ গণনা অক্ষর','text offline','ready'],
- ['translator','text','globe','এআই অনুবাদক','AI Translator','বাংলা ও ইংরেজির মধ্যে অনুবাদ।','Translate between Bengali and English.','translate অনুবাদ বাংলা ইংরেজি','text ai','ready',0,0],
+ ['translator','text','globe','এআই অনুবাদক','AI Translator','বাংলা, ইংরেজি ও আরও ভাষায় এআই অনুবাদ।','AI translation: Bengali, English and more.','translate অনুবাদ বাংলা ইংরেজি','text ai','ready',0,0],
  ['writer','text','pen','এআই রাইটিং অ্যাসিস্ট্যান্ট','AI Writing Assistant','বায়ো, ক্যাপশন ও বর্ণনা লিখতে সাহায্য।','Help writing bios, captions and descriptions.','writing assistant caption about description লেখা ক্যাপশন','text ai','ready',0,0],
  ['qr','image','qr','কিউআর স্টুডিও','QR Studio','লিংক, ওয়াই-ফাই, কন্ট্যাক্ট ও আরও অনেক ধরনের QR তৈরি করুন (PNG/SVG) এবং QR স্ক্যান করুন।','Create QR codes for links, Wi-Fi, contacts and more (PNG/SVG), and scan QR codes.','qr code scanner wifi vcard barcode কিউআর কোড স্ক্যান ওয়াই-ফাই','qr link contact offline','ready'],
  ['compressor','image','image','ইমেজ কম্প্রেসার','Image Compressor','ছবির সাইজ কমান, ব্রাউজারেই।','Reduce image file size in your browser.','compress resize photo ছবি কম্প্রেস ছোট','image offline','ready'],
  ['converter','image','image','ইমেজ ফরম্যাট কনভার্টার','Image Format Converter','PNG, JPG ও WebP-এর মধ্যে রূপান্তর।','Convert between PNG, JPG and WebP.','png jpg webp convert ছবি ফরম্যাট','image offline','ready'],
  ['bgremove','image','image','ব্যাকগ্রাউন্ড রিমুভার','Background Remover','ছবির ব্যাকগ্রাউন্ড সরান।','Remove the background from a picture.','background transparent cutout ব্যাকগ্রাউন্ড','image','ready',0,0],
  ['sizeguide','social','ruler','সোশ্যাল সাইজ গাইড','Social Size Guide','Instagram, Facebook, YouTube ইত্যাদির ছবির সাইজ ও ক্যানভাস।','Image sizes and canvases for Instagram, Facebook, YouTube and more.','instagram facebook youtube thumbnail story dimension সাইজ থাম্বনেইল','social image offline','ready'],
- ['hashtags','social','hash','হ্যাশট্যাগ সাজেশন','Hashtag Suggestions','বিষয় অনুযায়ী হ্যাশট্যাগ আইডিয়া।','Hashtag ideas for your topic.','hashtag tag হ্যাশট্যাগ ট্যাগ','social ai','ready',0,0],
+ ['hashtags','social','hash','এআই হ্যাশট্যাগ জেনারেটর','AI Hashtag Generator','বিষয় অনুযায়ী এআই হ্যাশট্যাগ।','AI hashtags for your topic.','hashtag tag হ্যাশট্যাগ ট্যাগ','social ai','ready',0,0],
  ['checklist','social','check','প্রোফাইল চেকলিস্ট','Profile Checklist','প্রোফাইল সম্পূর্ণ করার চেকলিস্ট।','A checklist for completing your profile.','profile checklist প্রোফাইল চেকলিস্ট','social offline','soon'],
  ['brand','brand','palette','ব্র্যান্ড কিট ও ব্যানার','Brand Kit & Banner','রঙ, ফন্ট, মনোগ্রাম ও ব্যানার এক্সপোর্ট।','Colors, fonts, monogram and banner export.','brand kit colors palette monogram ব্র্যান্ড রঙ ফন্ট','brand design offline','ready'],
  ['palette','brand','palette','কালার প্যালেট স্টুডিও','Color Palette Studio','একটি রঙ থেকে সুসংগত প্যালেট ও কনট্রাস্ট চেক।','Harmonious palettes and contrast checks from one color.','color hex rgb contrast রঙ প্যালেট','brand design offline','soon'],
@@ -1462,9 +1462,9 @@ addEventListener('hashchange',()=>{if(P2.cur&&P2.cur.stop&&location.hash.slice(1
 function p2Rerender(){const c=P2.cur;if(c&&location.hash.slice(1)==c.route)c.view()}
 /* ---- API integration layer: featureConfig + demoProvider + apiProvider (no secrets in the browser) ---- */
 const TN_FEATURE_DEFAULTS={
- translator:{endpoint:'/api/ai/translate',mode:'demo',timeoutMs:20000,maxInputChars:5000,fallbackToDemo:true},
- writer:{endpoint:'/api/ai/write',mode:'demo',timeoutMs:30000,maxInputChars:3000,fallbackToDemo:true},
- hashtags:{endpoint:'/api/ai/hashtags',mode:'demo',timeoutMs:20000,maxInputChars:1500,fallbackToDemo:true},
+ translator:{endpoint:'/api/ai/translate',mode:'api',timeoutMs:30000,maxInputChars:5000,fallbackToDemo:false},
+ writer:{endpoint:'/api/ai/write',mode:'api',timeoutMs:40000,maxInputChars:3000,fallbackToDemo:false},
+ hashtags:{endpoint:'/api/ai/hashtags',mode:'api',timeoutMs:30000,maxInputChars:1500,fallbackToDemo:false},
  bgremove:{endpoint:'/api/image/remove-background',mode:'demo',timeoutMs:60000,maxInputBytes:8000000,fallbackToDemo:true}
 };
 const TN_API_SETTINGS=Object.assign({apiBase:'',statusEndpoint:'/api/status',statusTtlMs:60000},(window.TN_FEATURE_CONFIG&&window.TN_FEATURE_CONFIG.settings)||{});
@@ -1481,14 +1481,16 @@ const apiProvider={name:'api',live:true,async run(f,input,opts){const cfg=TN_FEA
  const tok=await tnAuth.token();if(!tok){clearTimeout(to);throw new TnApiError('auth_required','Sign in required')}
  let r;try{r=await fetch(tnUrl(cfg.endpoint),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({feature:f,input}),signal:ctl.signal,credentials:'omit'})}catch(e){clearTimeout(to);if(opts&&opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');throw new TnApiError(timedOut?'timeout':'unavailable',String(e&&e.message||e))}
  clearTimeout(to);const ra=+r.headers.get('Retry-After')||0;let j=null;try{j=await r.json()}catch(e){}
+ const sc=j&&j.error&&j.error.code,fail=(c,m,st)=>Object.assign(new TnApiError(c,m,st),{server:sc});
  if(r.status==429)throw new TnApiError('rate_limited','Too many requests',429,ra);if(r.status==400||r.status==413||r.status==415||r.status==422)throw new TnApiError('bad_request',(j&&j.error&&j.error.message)||'Bad request',r.status);if(r.status==401)throw new TnApiError('auth_required','Sign in required',401);if(r.status==403)throw new TnApiError('forbidden','Not allowed',r.status);
- if(r.status==404||r.status==405||r.status==501||r.status==503)throw new TnApiError('unavailable','Service unavailable',r.status);if(!r.ok)throw new TnApiError('unavailable','Server error',r.status);
+ if(r.status==404||r.status==405||r.status==501||r.status==503)throw fail('unavailable','Service unavailable',r.status);if(!r.ok)throw fail('unavailable','Server error',r.status);
  if(!j||j.ok!==true||typeof j.data!=='object'||j.data===null)throw new TnApiError('bad_response','Unexpected response shape',r.status);return{data:j.data,provider:String(j.provider||'api'),live:true}}};
 let _tnSt=null,_tnStAt=0;
 async function tnApiStatus(force){if(!force&&_tnSt&&Date.now()-_tnStAt<TN_API_SETTINGS.statusTtlMs)return _tnSt;let f={};try{const r=await fetch(tnUrl(TN_API_SETTINGS.statusEndpoint),{cache:'no-store',credentials:'omit'});const j=await r.json();if(r.ok&&j&&j.ok===true&&j.features&&typeof j.features=='object')f=j.features}catch(e){}_tnSt=f;_tnStAt=Date.now();return f}
-async function tnMode(f){const c=TN_FEATURES[f];if(!c||c.mode=='demo')return 'demo';if(c.mode=='api')return 'api';const s=await tnApiStatus();return s[f]===true?'api':'demo'}
+const TN_AI_ONLY=['translator','writer','hashtags'];
+async function tnMode(f){if(TN_AI_ONLY.includes(f))return 'api';const c=TN_FEATURES[f];if(!c||c.mode=='demo')return 'demo';if(c.mode=='api')return 'api';const s=await tnApiStatus();return s[f]===true?'api':'demo'}
 const tnLast={reason:''};
-async function tnRun(f,input,opts){const mode=await tnMode(f);if(mode=='api'){try{return Object.assign(await apiProvider.run(f,input,opts),{mode:'api',fellBack:false})}catch(e){const fb=TN_FEATURES[f].fallbackToDemo!==false&&['unavailable','timeout','bad_response','auth_required'].includes(e.code);if(!fb)throw e;tnLast.reason=e.code;console.warn('[TachiNick API] '+f+' fell back to demo:',e.code);return Object.assign(await demoProvider.run(f,input),{mode:'demo',fellBack:true,reason:e.code})}}return Object.assign(await demoProvider.run(f,input),{mode:'demo',fellBack:false})}
+async function tnRun(f,input,opts){const mode=await tnMode(f);if(mode=='api'){try{return Object.assign(await apiProvider.run(f,input,opts),{mode:'api',fellBack:false})}catch(e){const fb=!TN_AI_ONLY.includes(f)&&TN_FEATURES[f].fallbackToDemo!==false&&['unavailable','timeout','bad_response','auth_required'].includes(e.code);if(!fb)throw e;tnLast.reason=e.code;console.warn('[TachiNick API] '+f+' fell back to demo:',e.code);return Object.assign(await demoProvider.run(f,input),{mode:'demo',fellBack:true,reason:e.code})}}return Object.assign(await demoProvider.run(f,input),{mode:'demo',fellBack:false})}
 const tnBadge=m=>m=='demo'?`<span class="p2demo" title="${tnE(P2.t('ডেমো মোড: লাইভ API নয়, ডিভাইসে চলা ডেমো লজিক','Demo mode: not a live API, local demo logic'))}">DEMO</span>`:'';
 window.TN_API={auth:tnAuth,lastReason:()=>tnLast.reason,run:tnRun,mode:tnMode,status:tnApiStatus,register:(f,fn)=>{TN_DEMO[f]=fn},config:TN_FEATURES,providers:{demo:demoProvider,api:apiProvider},badge:tnBadge,Error:TnApiError};
 
@@ -1874,7 +1876,15 @@ const AI={
   if(c=='forbidden')return t('এই সেবা ব্যবহারের অনুমতি নেই।','You are not allowed to use this service.');
   if(c=='no_demo')return t('এই ফিচারের ডেমো লজিক পাওয়া যায়নি।','No demo logic is available for this feature.');
   if(c=='aborted')return '';
+  if(c=='auth_required')return t('এই এআই ফিচার ব্যবহার করতে সাইন ইন করুন।','Sign in to use this AI feature.');
+  if(c=='timeout'||e&&e.server=='upstream_timeout')return t('এআই সেবা সময়মতো সাড়া দেয়নি। আবার চেষ্টা করুন।','The AI service did not answer in time. Please try again.');
+  if(e&&e.server=='not_configured')return t('সার্ভারে এই ফিচারটি এখন বন্ধ আছে।','This feature is currently unavailable on the server.');
+  if(e&&e.server=='bad_upstream')return t('এআই সেবা সঠিক উত্তর দিতে পারেনি। আবার চেষ্টা করুন বা লেখা ছোট করুন।','The AI service could not produce a proper answer. Try again or shorten the text.');
+  if(c=='unavailable')return t('এআই সেবায় সংযোগ করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।','Could not reach the AI service. Check your connection and try again.');
   return t('কিছু ভুল হয়েছে। আবার চেষ্টা করুন।','Something went wrong. Please try again.')},
+ /* shared bits for the AI-only pages */
+ signin:code=>code=='auth_required'?`<p><a class="btn o p2b" href="#login" data-go="login">${P2.t('সাইন ইন','Sign in')}</a></p>`:'',
+ privacy:()=>`<p class="mut p2-s ai-priv" style="font-size:13px">${P2.t('আপনার লেখা আমাদের সার্ভার হয়ে Google Gemini-তে প্রক্রিয়া হয়। সংবেদনশীল তথ্য দেবেন না, আর ফলাফল প্রকাশের আগে যাচাই করুন।','Your text is processed by Google Gemini through our server. Do not enter sensitive information, and check the result before you publish it.')}</p>`,
  /* paint the DEMO label (in the page title) and the explanatory note; label exists ONLY when the result/provider is demo */
  paint(mode,fell,note,done,reason){const h=document.querySelector('.p2 h1');if(h){const o=h.querySelector('.p2demo');if(o)o.remove();if(mode=='demo')h.insertAdjacentHTML('beforeend',tnBadge('demo'))}
   const b=document.getElementById('aibar');if(!b)return;
@@ -1886,400 +1896,141 @@ const AI={
  hash(s){let h=2166136261;for(const ch of String(s)){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h>>>0},
  rng(seed){let a=seed>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 };
-/* ===== Translator DEMO engine: local phrase dictionary + word dictionary + a few word-order rules (Bengali <-> English) =====
-   NOT a machine-translation model. Limited vocabulary. Unknown words are kept as-is and reported. */
-const TR={
- /* 'bn/alt=en/alt' — first alternative on each side is the canonical output, all alternatives are accepted as input */
- PH:[
- 'আপনি কেমন আছেন/তুমি কেমন আছো/কেমন আছেন/কেমন আছো=how are you/how do you do',
- 'আমি ভালো আছি=i am fine/i am good/i am well/i\'m fine/i\'m good/i\'m well',
- 'আপনার নাম কী/তোমার নাম কী/আপনার নাম কি/তোমার নাম কি=what is your name/what\'s your name',
- 'আমার নাম=my name is',
- 'শুভ সকাল=good morning','শুভ দুপুর=good afternoon','শুভ সন্ধ্যা=good evening','শুভ রাত্রি/শুভ রাত=good night',
- 'শুভ জন্মদিন=happy birthday','শুভ নববর্ষ=happy new year','ঈদ মুবারক=eid mubarak','শুভ বিবাহ বার্ষিকী=happy anniversary',
- 'অনেক ধন্যবাদ/অসংখ্য ধন্যবাদ=thank you very much/thanks a lot/many thanks','ধন্যবাদ/থ্যাংক ইউ=thank you/thanks',
- 'স্বাগতম=welcome','দুঃখিত/সরি=sorry','ক্ষমা করবেন=excuse me/pardon me','দয়া করে=please','আমাকে সাহায্য করুন=please help me/help me',
- 'ঠিক আছে=okay/ok/all right','আবার দেখা হবে=see you again/see you later/see you','ভালো থাকবেন/ভালো থেকো=take care/stay well',
- 'আজকের দিনটি শুভ হোক=have a nice day/have a great day/have a good day',
- 'আমি তোমাকে ভালোবাসি/আমি আপনাকে ভালোবাসি=i love you','আমি বুঝতে পারছি না=i do not understand/i don\'t understand',
- 'আমি জানি না=i do not know/i don\'t know','কত দাম/এটা কত=how much is it/how much is this/how much',
- 'আমি ক্ষুধার্ত=i am hungry/i\'m hungry','আমি ক্লান্ত=i am tired/i\'m tired','আমি খুশি=i am happy/i\'m happy',
- 'আমার সম্পর্কে=about me','আমাদের সম্পর্কে=about us','যোগাযোগ করুন=contact us/contact me','ফলো করুন=follow me/follow us/follow',
- 'শেয়ার করুন=share this/share','লাইক দিন=like this','কমেন্ট করুন=comment below/leave a comment','সাবস্ক্রাইব করুন=subscribe',
- 'নতুন পোস্ট=new post','সবাইকে ধন্যবাদ=thank you everyone/thanks everyone','আরও জানুন=learn more','এখনই কিনুন=buy now','বিস্তারিত জানুন=know more/find out more',
- 'আমি বাংলাদেশ থেকে=i am from bangladesh/i\'m from bangladesh','আপনাকে স্বাগতম=welcome to you','হ্যালো/হাই=hello/hi','ভালো লাগলো=i liked it/liked it/loved it','অসাধারণ=amazing/awesome/wonderful',
- 'এক কাপ চা=a cup of tea','আজ রাতে=tonight/this evening','আজ সকালে=this morning','কাল সকালে=tomorrow morning'],
- WD:[
- 'আমি=i','আমরা=we','তুমি=you','আপনি=you','তোমরা=you all','আপনারা=you all','সে=he or she/he/she','ও=and/&','তারা=they','এটি/এটা=this/it','ওটা=that','এই=this','ওই=that',
- 'আমার=my','আমাদের=our','তোমার=your','আপনার=your','তার=his or her/his/her','তাদের=their','আমাকে=me','তোমাকে/আপনাকে=you','তাকে=him or her/him/her',
- 'এবং=and','কিন্তু=but','অথবা/বা=or','কারণ=because','তাই=so','যদি=if','তখন=then','থেকে=from','পর্যন্ত=until','জন্য=for','সাথে/সঙ্গে=with','মধ্যে=in/inside','উপর/ওপর=on','নিচে=below','কাছে=near',
- 'আজ=today','আগামীকাল=tomorrow','গতকাল=yesterday','এখন=now','সবসময়/সর্বদা=always','প্রতিদিন=every day','সকাল=morning','দুপুর=afternoon','সন্ধ্যা=evening','রাত=night','দিন=day','সপ্তাহ=week','মাস=month','বছর=year','সময়=time',
- 'বাড়ি=home/house','ঘর=room','বন্ধু=friend','বন্ধুরা=friends','পরিবার=family','মা=mother/mom','বাবা=father/dad','ভাই=brother','বোন=sister','ছেলে=boy/son','মেয়ে=girl/daughter','মানুষ=person/people','শিশু=child','শিক্ষক=teacher','ছাত্র=student','ডাক্তার=doctor',
- 'কাজ=work/job','অফিস=office','স্কুল=school','কলেজ=college','বিশ্ববিদ্যালয়=university','শহর=city','গ্রাম=village','দেশ=country','পৃথিবী=world','জীবন=life','ভালোবাসা=love','স্বপ্ন=dream','আশা=hope','সুখ=happiness','হাসি=smile',
- 'গান=song/music','বই=book','ছবি=photo/picture','ভিডিও=video','ক্যামেরা=camera','ফোন=phone','কম্পিউটার=computer','ইন্টারনেট=internet','খাবার=food','চা=tea','কফি=coffee','পানি/জল=water','ভাত=rice','মাছ=fish','ফল=fruit','ফুল=flower','গাছ=tree',
- 'আকাশ=sky','সূর্য=sun','চাঁদ=moon','বৃষ্টি=rain','নদী=river','সমুদ্র=sea','পাহাড়=mountain','প্রকৃতি=nature','ভ্রমণ=travel','ব্যবসা=business','টাকা=money','দাম=price','বাজার=market','দোকান=shop','পণ্য=product','সেবা=service','আবহাওয়া=weather',
- 'বাংলাদেশ=bangladesh','ঢাকা=dhaka','বাংলা=bengali','ইংরেজি=english','নাম=name','গল্প=story','পোস্ট=post','পেজ=page','অ্যাকাউন্ট=account','প্রোফাইল=profile','ছুটি=holiday','উৎসব=festival','খেলা=game/sport','শিল্প=art','ফটোগ্রাফি=photography',
- 'নতুন=new','পুরনো/পুরোনো=old','বড়=big','ছোট=small','ভালো=good/fine/well','খারাপ=bad','সুন্দর=beautiful','দ্রুত=fast','ধীরে=slowly','সহজ=easy','কঠিন=difficult','সত্যি/সত্য=true','খুশি=happy','দুঃখী=sad','ক্লান্ত=tired','ব্যস্ত=busy','নিরাপদ=safe','বিশেষ=special','প্রিয়=favourite/dear','একা=alone',
- 'খুব=very','অনেক=a lot of/many/much','কম=less','বেশি=more','সব=all','সবাই=everyone','কেউ=someone','কিছু=some','কোনো=any','প্রথম=first','শেষ=last',
- 'এক=one','দুই=two','তিন=three','চার=four','পাঁচ=five','ছয়=six','সাত=seven','আট=eight','নয়=nine','দশ=ten',
- 'কী/কি=what','কেন=why','কোথায়=where','কখন=when','কে=who','কীভাবে/কিভাবে=how','কোন=which','কত=how much',
- 'হ্যাঁ=yes','না=no/not','এখানে=here','ওখানে=there','আছি=am','আছে=is','আছো=are','আছেন=are','হয়=is','করা=to do','যাওয়া=to go','আসা=to come','দেখা=to see','খাওয়া=to eat','লেখা=to write','পড়া=to read','বলা=to say','ভালোবাসা=love'],
- /* verbs: id, English base, English 3rd person, Bengali forms [I/we, you(informal), he/she/they, you(formal)] */
- VB:[
- 'love|loves|ভালোবাসি,ভালোবাসো,ভালোবাসে,ভালোবাসেন','like|likes|পছন্দ করি,পছন্দ করো,পছন্দ করে,পছন্দ করেন','want|wants|চাই,চাও,চায়,চান','go|goes|যাই,যাও,যায়,যান',
- 'come|comes|আসি,আসো,আসে,আসেন','eat|eats|খাই,খাও,খায়,খান','drink|drinks|পান করি,পান করো,পান করে,পান করেন','see|sees|দেখি,দেখো,দেখে,দেখেন','know|knows|জানি,জানো,জানে,জানেন',
- 'write|writes|লিখি,লেখো,লেখে,লেখেন','read|reads|পড়ি,পড়ো,পড়ে,পড়েন','work|works|কাজ করি,কাজ করো,কাজ করে,কাজ করেন','live|lives|থাকি,থাকো,থাকে,থাকেন','speak|speaks|বলি,বলো,বলে,বলেন',
- 'help|helps|সাহায্য করি,সাহায্য করো,সাহায্য করে,সাহায্য করেন','learn|learns|শিখি,শেখো,শেখে,শেখেন','play|plays|খেলি,খেলো,খেলে,খেলেন','travel|travels|ভ্রমণ করি,ভ্রমণ করো,ভ্রমণ করে,ভ্রমণ করেন',
- 'study|studies|পড়াশোনা করি,পড়াশোনা করো,পড়াশোনা করে,পড়াশোনা করেন','cook|cooks|রান্না করি,রান্না করো,রান্না করে,রান্না করেন','make|makes|বানাই,বানাও,বানায়,বানান','share|shares|শেয়ার করি,শেয়ার করো,শেয়ার করে,শেয়ার করেন'],
- PRON:{i:0,we:0,you:1,he:2,she:2,they:2,আমি:0,আমরা:0,তুমি:1,আপনি:3,সে:2,তারা:2,তোমরা:1,আপনারা:3},
- POST:{'থেকে':'from','জন্য':'for','সাথে':'with','সঙ্গে':'with','মধ্যে':'in','উপর':'on','ওপর':'on'},
- PROPER:['bangladesh','dhaka','bengali','english','eid'],
- PREP:{from:'থেকে',for:'জন্য',with:'সাথে',in:'মধ্যে',on:'উপর'},
- ART:['a','an','the'],
- PERSONS:['friend','teacher','student','doctor','brother','sister','boy','girl','child','person'],
- PLX:{person:'people',child:'children',man:'men',woman:'women'},
- norm:s=>String(s).normalize('NFC').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim(),
- _b:null,
- build(){if(TR._b)return TR._b;const b2e=new Map(),e2b=new Map(),vb2e=new Map(),ve2b=new Map(),verbs=[];
-  const add=(src,line,kind)=>{const [l,r]=line.split('=');const L=l.split('/'),R=r.split('/');L.forEach(k=>{k=TR.norm(k);if(!b2e.has(k))b2e.set(k,{out:R[0],kind})});R.forEach(k=>{k=TR.norm(k);if(!e2b.has(k))e2b.set(k,{out:L[0],kind})})};
-  TR.PH.forEach(x=>add(0,x,'phrase'));TR.WD.forEach(x=>add(0,x,'word'));
-  TR.VB.forEach(v=>{const [be,b3,bn]=v.split('|'),f=bn.split(',');const o={en:be,en3:b3,bn:f};verbs.push(o);f.forEach((x,i)=>{const k=TR.norm(x);if(!vb2e.has(k))vb2e.set(k,{v:o,p:i})});if(!ve2b.has(be))ve2b.set(be,{v:o,p:-1});if(!ve2b.has(b3))ve2b.set(b3,{v:o,p:2})});
-  const be={en:'be',en3:'is',bn:['আছি','আছো','আছে','আছেন'],cop:1};['আছি','আছো','আছে','আছেন'].forEach((x,i)=>vb2e.set(x,{v:be,p:i}));
-  ['am','are','is'].forEach(x=>ve2b.set(x,{v:be,p:-1}));TR._b={b2e,e2b,vb2e,ve2b,verbs,phrases:TR.PH.length,words:TR.WD.length,verbCount:TR.VB.length};return TR._b},
- stats(){const b=TR.build();return{phrases:b.phrases,words:b.words,verbs:b.verbCount}},
- /* ---- tokenizer: words, numbers, protected tokens (urls/@/#/symbols/emoji), sentence punctuation ---- */
- TOK:/(https?:\/\/\S+|www\.\S+|[@#][\p{L}\p{M}\p{N}_]+|[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}'’_-]*|[.!?।]+|[,;:]|\s+|[^\p{L}\p{M}\p{N}\s.!?।,;:]+)/gu,
- BD:'০১২৩৪৫৬৭৮৯',
- digitsToEn:s=>s.replace(/[০-৯]/g,c=>String(TR.BD.indexOf(c))),
- digitsToBn:s=>s.replace(/[0-9]/g,c=>TR.BD[+c]),
- hasBn:s=>/[ঀ-৿]/.test(s),
- hasLatin:s=>/[A-Za-z]/.test(s),
- plural(w){if(TR.PLX[w])return TR.PLX[w];if(/(s|x|ch|sh)$/.test(w))return w+'es';if(/[^aeiou]y$/.test(w))return w.slice(0,-1)+'ies';return w+'s'},
- /* split text into sentences keeping their punctuation; each sentence = array of tokens {k:'w'|'n'|'keep'|'punct',s} */
- sentences(text){const out=[];const lines=String(text).replace(/\r\n?/g,'\n').split('\n');lines.forEach((ln,li)=>{const toks=[];let m;TR.TOK.lastIndex=0;const arr=ln.match(TR.TOK)||[];let cur=[];const flush=()=>{if(cur.length)out.push({toks:cur,nl:false});cur=[]};
-   arr.forEach(s=>{if(/^\s+$/.test(s))return;let k;if(/^(https?:|www\.)/.test(s)||/^[@#]/.test(s))k='keep';else if(/^[.!?।]+$/.test(s)){cur.push({k:'punct',s,end:true});flush();return}else if(/^[,;:]$/.test(s))k='punct';else if(/^[\p{N}]+([.,][\p{N}]+)*$/u.test(s))k='n';else if(/^[\p{L}\p{M}\p{N}]/u.test(s))k='w';else k='keep';cur.push({k,s})});
-   flush();if(li<lines.length-1)out.push({nl:true,toks:[]})});return out},
- lookup(map,toks,i,maxN){for(let n=Math.min(maxN,toks.length-i);n>=1;n--){const seg=toks.slice(i,i+n);if(seg.some(t=>t.k!='w'))continue;const key=TR.norm(seg.map(t=>t.s).join(' '));const hit=map.get(key);if(hit)return{n,hit}}return null},
- /* core: translate text. dir 'bn-en' or 'en-bn'. returns {text,total,translated,unknown[],approach,warnings} */
- translate(text,dir){const B=TR.build(),toEn=dir=='bn-en',map=toEn?B.b2e:B.e2b,vmap=toEn?B.vb2e:B.ve2b;const sents=TR.sentences(text);
-  let total=0,done=0,exact=0,sentCount=0;const unknown=new Set();const outLines=[];let curLine=[];
-  const fin=()=>{outLines.push(curLine.join(' ').replace(/ +([.,!?;:।)])/g,'$1').replace(/\( +/g,'(').trim());curLine=[]};
-  for(const S of sents){if(S.nl){fin();continue}const toks=S.toks;if(!toks.length)continue;sentCount++;
-   const words=toks.filter(t=>t.k=='w').map(t=>t.s);const whole=TR.norm(words.join(' '));
-   let items=[];
-   const exactHit=toks.every(t=>t.k=='w'||t.k=='punct')&&map.get(whole);
-   if(exactHit&&map.get(whole).kind=='phrase'){items=[{o:exactHit.out,t:'phrase'}];exact++;total+=words.length;done+=words.length}
-   else{let i=0;while(i<toks.length){const t=toks[i];
-     if(t.k=='keep'){items.push({o:t.s,t:'keep'});i++;continue}
-     if(t.k=='punct'){items.push({o:t.s,t:'punct'});i++;continue}
-     if(t.k=='n'){items.push({o:toEn?TR.digitsToEn(t.s):TR.digitsToBn(t.s),t:'num'});i++;continue}
-     if(!toEn){const w0=TR.norm(t.s),nx0=TR.norm((toks[i+1]||{}).s||'');if(w0=='not'||w0=="don't"||w0=="doesn't"||w0=="isn't"||w0=="aren't"){total++;done++;items.push({t:'neg'});i++;continue}if((w0=='do'||w0=='does')&&nx0=='not'){total+=2;done+=2;items.push({t:'neg'});i+=2;continue}}
-     /* verbs (multi-word forms in Bengali) first */
-     const vh=TR.lookup(vmap,toks,i,3);const ph=TR.lookup(map,toks,i,4);
-     const prevI=items[items.length-1],afterSubj=prevI&&((prevI.t=='word'&&TR.PRON[TR.norm(prevI.src||'')]!==undefined)||prevI.t=='neg'||prevI.t=='art'&&false);
-     if(vh&&(!ph||vh.n>ph.n||(vh.n==ph.n&&(afterSubj||(!toEn&&vh.hit.v.cop))))){const n=vh.n;total+=n;done+=n;items.push({v:vh.hit.v,p:vh.hit.p,t:'verb',src:toks.slice(i,i+n).map(x=>x.s).join(' ')});i+=n;continue}
-     if(ph){total+=ph.n;done+=ph.n;items.push({o:ph.hit.out,t:ph.hit.kind,src:toks.slice(i,i+ph.n).map(x=>x.s).join(' ')});i+=ph.n;continue}
-     total++;const w=TR.norm(t.s);
-     if(!toEn&&TR.ART.includes(w)){done++;items.push({o:'',t:'art'});i++;continue}
-     if(!toEn&&(w=='not'||w=="don't"||w=="doesn't")||(!toEn&&(w=='do'||w=='does')&&TR.norm((toks[i+1]||{}).s)=='not')){if(w=='do'||w=='does'){total++;i++}done++;items.push({t:'neg'});i++;continue}
-     if(!toEn&&(w=='do'||w=='does')){done++;items.push({o:'',t:'art'});i++;continue}
-     /* inflection fallbacks */
-     let inf=null;
-     if(toEn){for(const [suf,kind] of [['গুলো','pl'],['গুলি','pl'],['দের','pl'],['রা','pl'],['এর','pos'],['র','pos'],['তে','loc'],['য়','loc'],['টি','def'],['টা','def']]){if(w.length>suf.length+1&&w.endsWith(suf)){const root=map.get(w.slice(0,-suf.length));if(root&&root.kind=='word'&&!/^(i|you|we|they|he)/.test(root.out)){inf={root:root.out,kind}}else if(root){inf=null}if(inf)break}}}
-     else if(w.length>3&&w.endsWith('s')){const sg=w.endsWith('ies')?w.slice(0,-3)+'y':w.endsWith('es')?w.slice(0,-2):w.slice(0,-1);const r=map.get(sg)||map.get(w.slice(0,-1));if(r&&r.kind=='word'){inf={root:r.out,kind:'plbn',person:TR.PERSONS.includes(map.get(sg)?sg:w.slice(0,-1))}}}
-     if(inf){done++;let o;if(toEn){const r=inf.root;o=inf.kind=='pl'?TR.plural(r):inf.kind=='pos'?r+"'s":inf.kind=='loc'?'in '+r:'the '+r}else o=inf.root+(inf.person?'রা':'গুলো');items.push({o,t:'infl',src:t.s});i++;continue}
-     unknown.add(t.s);items.push({o:t.s,t:'unk',src:t.s});i++}}
-   if(!(exactHit&&exactHit.kind=='phrase'))items=TR.reorder(items,toEn);
-   /* build sentence string */
-   const parts=[];let firstWord=true;
-   for(const it of items){if(it.t=='punct'){parts.push(it.o);continue}let o=it.o;if(o===''||o==null)continue;parts.push(o)}
-   let endP='';const last=toks[toks.length-1];if(last&&last.k=='punct'&&last.end){endP=toEn?last.s.replace(/।/g,'.'):last.s.replace(/\./g,'।')}
-   let line=parts.filter((p,ix)=>!(ix==parts.length-1&&last&&last.k=='punct'&&last.end&&p==last.s)).join(' ');
-   if(toEn){line=line.replace(new RegExp('\\b('+TR.PROPER.join('|')+')\\b','g'),m=>m[0].toUpperCase()+m.slice(1)).replace(/\bi\b/g,'I').replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());line=line.charAt(0).toUpperCase()+line.slice(1)}
-   curLine.push(line+endP)}
-  fin();
-  const text2=outLines.join('\n').replace(/ +\n/g,'\n').trim();
-  return{text:text2,total,translated:done,unknown:[...unknown],approach:exact&&exact==sentCount?'phrase':done&&unknown.size?'mixed':'word',sentences:sentCount,from:toEn?'bn':'en',to:toEn?'en':'bn'}},
- /* word-order rules on a sentence's items */
- reorder(items,toEn){const it=items.slice();
-  if(toEn){/* postpositions go before the preceding word: "ঢাকা থেকে" -> "from dhaka" */
-   for(let i=1;i<it.length;i++){const x=it[i];if(x.t=='word'&&x.src&&TR.POST[TR.norm(x.src)]&&it[i-1]&&['word','infl','unk','keep'].includes(it[i-1].t)&&!it[i-1].post){const prev=it[i-1];it[i-1]=x;it[i]=prev;x.post=1;i++}}
-   /* verb: subject first, verb next, rest after; 'না' after the verb -> do not */
-   const vi=it.map(x=>x.t=='verb').lastIndexOf(true);
-   if(vi<0){const np=it.filter(x=>x.t!='punct');if(np.length==2&&np[0].t=='word'&&TR.PRON[TR.norm(np[0].src||'')]!==undefined&&['word','infl'].includes(np[1].t)){const s=TR.norm(np[0].o);const be=s=='i'?'am':(['we','they','you','you all'].includes(s)?'are':'is');const art=TR.PERSONS.includes(np[1].o)||['teacher','student','doctor'].includes(np[1].o)?'a ':'';return[np[0],{o:be,t:'verb'},{o:art+np[1].o,t:np[1].t}].concat(it.filter(x=>x.t=='punct'))}}
-   if(vi>=0){const v=it[vi];let si=it.findIndex(x=>x.src&&TR.PRON[TR.norm(x.src)]!==undefined&&x.t=='word');
-    const subj=si>=0?TR.norm(it[si].o):null;let neg=false;if(it[vi+1]&&it[vi+1].t=='word'&&TR.norm(it[vi+1].src||'')=='না'){neg=true;it.splice(vi+1,1)}
-    const third=subj?['he','she','he or she','it','this'].includes(subj):(v.p==2&&!v.v.cop);const pl=subj?['we','they','you','you all'].includes(subj):false;
-    let vo;if(v.v.cop){vo=subj=='i'?'am':(!subj?'is':(pl||subj=='you'?'are':'is'));if(neg){vo+=' not';neg=false}}
-    else{if(neg){vo=(third?'does':'do')+' not '+v.v.en;neg=false}else vo=third?v.v.en3:v.v.en}
-    const rest=it.filter((x,ix)=>ix!=vi&&ix!=si&&x.t!='punct');const punct=it.filter(x=>x.t=='punct');
-    if(v.v.cop&&!subj&&rest.length==0)return[{o:vo,t:'verb'}].concat(punct);
-    /* copula with adjective/noun: "I am good" ; keep order: subj + be + rest */
-    const sub=si>=0?[it[si]]:[];return sub.concat([{o:vo,t:'verb'}],rest,punct)}
-   return it}
-  /* en -> bn */
-  /* drop negation marker but remember it */
-  let neg=false;const itn=it.filter(x=>{if(x.t=='neg'){neg=true;return false}return true});
-  /* prepositions: from/for/with/in/on become postpositions after the following noun */
-  for(let i=0;i<itn.length-1;i++){const x=itn[i];const w=TR.norm(x.src||'');if(x.t=='word'&&TR.PREP[w]!==undefined){let j=i+1;while(j<itn.length&&itn[j].t=='art')j++;
-     if(j<itn.length&&['word','infl','unk','keep'].includes(itn[j].t)){const nx=itn[j];if(w=='in'&&['word','infl'].includes(nx.t)&&!/\s/.test(nx.o)){const c=nx.o.slice(-1),loc=c=='া'?'য়':(c=='ি'||c=='ী')?'তে':(/[\u0995-\u09B9]/.test(c)?'ে':null);if(loc){itn.splice(j,1,{o:nx.o+loc,t:'infl',src:nx.src});itn.splice(i,1);continue}}
-     itn.splice(j,1,{o:(['সাথে','জন্য'].includes(TR.PREP[w])&&/রা$/.test(nx.o))?nx.o.slice(0,-2)+'দের':nx.o,t:nx.t,src:nx.src},{o:TR.PREP[w],t:'word'});itn.splice(i,1);continue}}}
-  const vi=itn.findIndex(x=>x.t=='verb');if(vi<0)return itn;const v=itn[vi];
-  let subj=null;for(let k=vi-1;k>=0;k--){const s=TR.norm(itn[k].src||'');if(itn[k].t=='word'&&TR.PRON[s]!==undefined){subj=s;break}}
-  let p=subj?TR.PRON[subj]:2;if(subj=='you')p=1;
-  const rest=itn.slice(vi+1).filter(x=>x.t!='punct'),pre=itn.slice(0,vi),punct=itn.filter(x=>x.t=='punct');
-  const restNoPunct=rest;let vb;
-  if(v.v.cop){const nx=TR.norm((restNoPunct[0]||{}).src||'');const keep=['fine','good','well','okay','ok','here','there','safe','home','busy'].includes(nx)||!rest.length;
-   /* "I am happy" -> no copula in Bengali; "I am fine/good/here" -> আছি */
-   if(neg){return pre.concat(restNoPunct,[{o:['নই','নও','নয়','নন'][p<0?2:p],t:'verb'}],punct)}
-   if(!keep){return pre.concat(restNoPunct,punct.filter(x=>x.t=='punct'))}
-   vb=v.v.bn[p<0?2:p]}
-  else vb=v.v.bn[p<0?2:p];
-  const outV=[{o:vb+(neg?' না':''),t:'verb'}];
-  return pre.concat(restNoPunct,outV,punct)}
-};
-/* ===== AI Translator (#translator): UI + demo provider registration (provider layer decides demo vs API) ===== */
-TN_API.register('translator',async i=>{
- const f=i.from=='auto'?(TR.hasBn(i.text)?'bn':'en'):i.from,to=i.to;
- if(!((f=='bn'&&to=='en')||(f=='en'&&to=='bn')))throw new TN_API.Error('bad_request','Demo translator supports only Bengali ↔ English');
- const r=TR.translate(i.text,f+'-'+to);
- return{text:r.text,from:f,to,approach:r.approach,coverage:{total:r.total,translated:r.translated,unknown:r.unknown}}});
+/* ===== AI Translator (#translator): live API only, no local or demo output ===== */
 function translatorPage(){
- const t=P2.t,S={from:'bn',to:'en',inp:'',out:'',res:null,busy:false,err:'',msg:'',mode:null,fell:false,tok:0};
- const cfg=()=>TN_API.config.translator,MAX=()=>cfg().maxInputChars;
- const LN={bn:t('বাংলা','Bengali'),en:t('ইংরেজি','English')};
- const note=()=>{const s=TR.stats();return t(`ডেমো অনুবাদ ডিভাইসে থাকা একটি স্থানীয় বাক্যাংশ ও শব্দের অভিধান (${s.phrases}টি বাক্যাংশ, ${s.words}টি শব্দ, ${s.verbs}টি ক্রিয়া) ও কয়েকটি নিয়ম দিয়ে চলে। শব্দভান্ডার সীমিত, তাই এটি লাইভ এআই অনুবাদ API-এর সমান নয়। অজানা শব্দ অপরিবর্তিত থাকে।`,`Demo translation runs on a local phrase and word dictionary (${s.phrases} phrases, ${s.words} words, ${s.verbs} verbs) plus a few word-order rules, on your device. Its vocabulary is limited, so it is not equivalent to a live AI translation API. Unknown words are left unchanged.`)};
- const wrongScript=()=>{const x=S.inp;if(!x.trim())return false;return S.from=='bn'?(!TR.hasBn(x)&&TR.hasLatin(x)):(TR.hasBn(x)&&!TR.hasLatin(x))};
- const view=()=>{const mx=MAX();
-  const sel=(id,v)=>`<label class="p2-l2" for="${id}">${id=='trf'?t('থেকে','From'):t('ভাষা','To')}<select id="${id}"><option value="bn"${v=='bn'?' selected':''}>${LN.bn}</option><option value="en"${v=='en'?' selected':''}>${LN.en}</option></select></label>`;
-  app.innerHTML=P2.shell('text',t('এআই অনুবাদক','AI Translator'),tnE(t('বাংলা ও ইংরেজির মধ্যে অনুবাদ করুন।','Translate between Bengali and English.')),`
- ${AI.bar()}
- <div class="p2-row p2-dir">${sel('trf',S.from)}<button type="button" class="btn o p2b" id="trswap" aria-label="${tnE(t('ভাষা অদলবদল','Swap languages'))}">⇄ ${t('অদলবদল','Swap')}</button>${sel('trt',S.to)}</div>
- ${wrongScript()?`<p class="wn" id="trwarn" role="status">${S.from=='bn'?t('লেখাটি বাংলা মনে হচ্ছে না। ভাষা অদলবদল করবেন?','This text does not look like Bengali. Swap the languages?'):t('লেখাটি ইংরেজি মনে হচ্ছে না। ভাষা অদলবদল করবেন?','This text does not look like English. Swap the languages?')} <button type="button" class="btn o p2b" id="trfix">${t('অদলবদল করুন','Swap')}</button></p>`:''}
+ const t=P2.t,S={from:'auto',to:'en',inp:'',out:'',busy:false,err:'',code:'',msg:'',tok:0};
+ const MAX=()=>TN_API.config.translator.maxInputChars;
+ const LN={auto:t('স্বয়ংক্রিয় শনাক্ত','Detect language'),bn:t('বাংলা','Bengali'),en:t('ইংরেজি','English'),banglish:'Banglish',hi:'हिन्दी',ur:'اردو',ar:'العربية',es:'Español',fr:'Français',de:'Deutsch',it:'Italiano',pt:'Português',ru:'Русский',tr:'Türkçe',ms:'Bahasa Melayu',id:'Bahasa Indonesia',zh:'中文',ja:'日本語',ko:'한국어'};
+ const view=()=>{
+  const sel=(id,v)=>`<label class="p2-l2" for="${id}">${id=='trf'?t('থেকে','From'):t('ভাষা','To')}<select id="${id}">${Object.keys(LN).filter(k=>id=='trf'||k!='auto').map(k=>`<option value="${k}"${v==k?' selected':''}>${LN[k]}</option>`).join('')}</select></label>`;
+  app.innerHTML=P2.shell('text',t('এআই অনুবাদক','AI Translator'),tnE(t('বাংলা, ইংরেজি ও আরও ভাষায় প্রসঙ্গ বুঝে অনুবাদ।','Context-aware translation between Bengali, English and more.')),`
+ <div class="p2-row p2-dir">${sel('trf',S.from)}<button type="button" class="btn o p2b" id="trswap" aria-label="${tnE(t('ভাষা অদলবদল','Swap languages'))}"${S.from=='auto'?' disabled':''}>⇄ ${t('অদলবদল','Swap')}</button>${sel('trt',S.to)}</div>
  <div class="p2-two">
-  <div class="p2-pane"><h3><label for="tri">${t('ইনপুট','Input')} · ${LN[S.from]}</label></h3><textarea id="tri" class="p2-ta" maxlength="${mx}" spellcheck="false" placeholder="${tnE(t('এখানে লিখুন বা পেস্ট করুন…','Type or paste here…'))}" lang="${S.from}">${tnE(S.inp)}</textarea><div class="p2-kv"><span id="trcnt"></span></div></div>
-  <div class="p2-pane"><h3><label for="tro">${t('আউটপুট','Output')} · ${LN[S.to]}</label></h3><textarea id="tro" class="p2-ta" readonly lang="${S.to}" placeholder="${tnE(t('অনুবাদ এখানে দেখা যাবে।','The translation will appear here.'))}">${tnE(S.out)}</textarea>
+  <div class="p2-pane"><h3><label for="tri">${t('ইনপুট','Input')}</label></h3><textarea id="tri" class="p2-ta" dir="auto" maxlength="${MAX()}" spellcheck="false" placeholder="${tnE(t('এখানে লিখুন বা পেস্ট করুন…','Type or paste here…'))}">${tnE(S.inp)}</textarea><div class="p2-kv"><span id="trcnt"></span></div></div>
+  <div class="p2-pane"><h3><label for="tro">${t('অনুবাদ','Translation')}</label></h3><textarea id="tro" class="p2-ta" dir="auto" readonly lang="${S.to=='banglish'?'bn-Latn':S.to}" placeholder="${tnE(t('অনুবাদ এখানে দেখা যাবে।','The translation will appear here.'))}">${tnE(S.out)}</textarea>
    <div class="p2-row" style="margin-bottom:0"><button type="button" class="btn o p2b" id="trcopy"${S.out?'':' disabled'}>${t('কপি','Copy')}</button></div></div>
  </div>
  <div class="p2-row"><button type="button" class="btn p2b" id="trgo"${S.busy?' disabled':''}>${S.busy?`<span class="p2-busy"><i></i>${t('অনুবাদ হচ্ছে…','Translating…')}</span>`:t('অনুবাদ করুন','Translate')}</button><button type="button" class="btn o p2b" id="trclr">${t('মুছুন','Clear')}</button></div>
- <p id="trmsg" class="p2-msg${S.err?' err':''}" role="status" aria-live="polite">${S.err||S.msg}</p>
- <div id="trcov"></div>
- <details class="p2-det"><summary>${t('ডেমো অনুবাদ কীভাবে কাজ করে','How demo translation works')}</summary><p class="mut">${t('প্রথমে পুরো বাক্যটি বাক্যাংশ-তালিকায় খোঁজা হয়। না মিললে বড় থেকে ছোট শব্দগুচ্ছ ধরে শব্দ অভিধান থেকে অনুবাদ করা হয়, এরপর সহজ নিয়মে (কর্তা-ক্রিয়ার ক্রম, না/not, সংখ্যা, পরবর্তী অব্যয়) সাজানো হয়। #হ্যাশট্যাগ, @মেনশন, লিংক ও ইমোজি অপরিবর্তিত থাকে। যে শব্দ অভিধানে নেই তা যেমন আছে তেমনই থাকে এবং নিচে দেখানো হয়।','The whole sentence is looked up in the phrase list first. If it is not there, the longest word groups are matched against the word dictionary and then reordered with simple rules (subject–verb order, না/not, numbers, prepositions). #hashtags, @mentions, links and emoji are left unchanged. Words that are not in the dictionary stay as they are and are listed below.')}</p></details>`);
-  AI.paint(S.mode,S.fell,note(),!!S.res);cov();cnt();bind()};
+ <p id="trmsg" class="p2-msg${S.err?' err':''}" role="status" aria-live="polite">${S.err||S.msg}</p>${AI.signin(S.code)}${AI.privacy()}`);
+  cnt();bind()};
  const cnt=()=>{const e=document.getElementById('trcnt');if(e)e.textContent=AI.count(S.inp)+' / '+MAX()};
- const cov=()=>{const e=document.getElementById('trcov');if(!e)return;const r=S.res;if(!r||!r.coverage){e.innerHTML='';return}const c=r.coverage,pct=c.total?Math.round(c.translated/c.total*100):0;
-  e.innerHTML=`<div class="p2-grp"><h3>${t('অনুবাদের কভারেজ','Translation coverage')}</h3><p class="mut" style="margin:4px 0">${t(`${c.total}টি শব্দের মধ্যে ${c.translated}টি অভিধান থেকে অনুবাদ হয়েছে (${pct}%)।`,`${c.translated} of ${c.total} words were translated from the dictionary (${pct}%).`)} ${r.approach=='phrase'?t('সম্পূর্ণ বাক্যাংশ মিলেছে।','Exact phrase match.'):r.approach=='mixed'?t('আংশিক অনুবাদ — নিচের শব্দগুলো অভিধানে নেই।','Partial translation — the words below are not in the dictionary.'):t('শব্দ ধরে ধরে (মোটামুটি) অনুবাদ।','Word-by-word (rough) translation.')}</p>${c.unknown&&c.unknown.length?`<p style="margin:4px 0"><b>${t('অপরিবর্তিত শব্দ','Left unchanged')}:</b> ${c.unknown.map(w=>`<code>${tnE(w)}</code>`).join(' ')}</p>`:''}</div>`};
- const swap=(carry)=>{[S.from,S.to]=[S.to,S.from];if(carry){const o=S.out;S.inp=o||S.inp;}S.out='';S.res=null;S.err=S.msg='';view()};
- const run=async()=>{const x=S.inp;S.err='';S.msg='';
-  if(!x.trim()){S.err=t('আগে অনুবাদের জন্য কিছু লিখুন।','Type or paste some text first.');S.out='';S.res=null;view();return}
-  if([...x].length>MAX()){S.err=t(`লেখা ${MAX()} অক্ষরের বেশি।`,`The text is longer than ${MAX()} characters.`);view();return}
-  const tok=++S.tok;S.busy=true;view();
-  try{const r=await TN_API.run('translator',{text:x,from:S.from,to:S.to});if(tok!=S.tok)return;S.busy=false;S.mode=r.mode;S.fell=!!r.fellBack;S.res=r.data;S.out=String(r.data.text||'');S.msg=t('অনুবাদ হয়েছে।','Translated.');if(!S.out.trim())S.err=t('কোনো অনুবাদ পাওয়া যায়নি।','No translation was returned.')}
-  catch(e){if(tok!=S.tok)return;S.busy=false;S.out='';S.res=null;S.err=AI.errMsg(e)}
+ const reset=()=>{S.tok++;Object.assign(S,{out:'',err:'',code:'',msg:'',busy:false})};
+ const run=async()=>{if(S.busy)return;S.err=S.msg=S.code='';const x=S.inp.trim();
+  if(!x){S.err=t('আগে কিছু লিখুন।','Enter some text first.');view();document.getElementById('tri').focus();return}
+  if(S.inp.length>MAX()){S.err=t(`লেখা ${MAX()} অক্ষরের বেশি।`,`The text is longer than ${MAX()} characters.`);view();return}
+  if(S.from==S.to){S.err=t('দুটি আলাদা ভাষা বেছে নিন।','Choose two different languages.');view();return}
+  const tok=++S.tok;S.busy=true;S.out='';view();
+  try{const r=await TN_API.run('translator',{text:x,from:S.from,to:S.to});if(tok!=S.tok)return;S.busy=false;S.out=String(r.data.text||'');if(S.out.trim())S.msg=t('অনুবাদ হয়েছে।','Translated.');else S.err=t('কোনো অনুবাদ পাওয়া যায়নি।','No translation was returned.')}
+  catch(e){if(tok!=S.tok)return;S.busy=false;S.code=e.code;S.err=AI.errMsg(e)}
   view();P2.live(S.err||S.msg)};
  const bind=()=>{const $=id=>document.getElementById(id);
   $('tri').oninput=e=>{S.inp=e.target.value;cnt()};
   $('tri').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=='Enter'){e.preventDefault();run()}};
-  $('trf').onchange=e=>{S.from=e.target.value;if(S.from==S.to)S.to=S.from=='bn'?'en':'bn';S.out='';S.res=null;S.err=S.msg='';view()};
-  $('trt').onchange=e=>{S.to=e.target.value;if(S.from==S.to)S.from=S.to=='bn'?'en':'bn';S.out='';S.res=null;S.err=S.msg='';view()};
-  $('trswap').onclick=()=>swap(true);const fx=$('trfix');if(fx)fx.onclick=()=>swap(false);
+  $('trf').onchange=e=>{S.from=e.target.value;reset();view()};
+  $('trt').onchange=e=>{S.to=e.target.value;reset();view()};
+  $('trswap').onclick=()=>{if(S.from=='auto')return;const o=S.out;[S.from,S.to]=[S.to,S.from];if(o)S.inp=o;reset();view()};
   $('trgo').onclick=run;
-  $('trclr').onclick=()=>{S.tok++;Object.assign(S,{inp:'',out:'',res:null,err:'',msg:'',busy:false});view();$('tri').focus()};
-  $('trcopy').onclick=async()=>{const ok=await P2.copy(S.out);S.msg=ok?t('কপি হয়েছে।','Copied.'):'';S.err=ok?'':t('কপি করা যায়নি। লেখাটি সিলেক্ট করে কপি করুন।','Could not copy. Select the text and copy it manually.');const m=$('trmsg');m.textContent=S.err||S.msg;m.className='p2-msg'+(S.err?' err':'');P2.live(m.textContent)}};
- P2.mount('translator',()=>{view()},()=>{S.tok++});
- AI.mode('translator').then(m=>{if(S.mode==null){S.mode=m;if(P2.cur&&P2.cur.route=='translator')AI.paint(S.mode,S.fell,note(),!!S.res)}});
+  $('trclr').onclick=()=>{S.inp='';reset();view();$('tri').focus()};
+  $('trcopy').onclick=async()=>{const ok=await P2.copy(S.out);const m=$('trmsg');m.textContent=ok?t('কপি হয়েছে।','Copied.'):t('কপি করা যায়নি। লেখাটি সিলেক্ট করে কপি করুন।','Could not copy. Select the text and copy it manually.');m.className='p2-msg'+(ok?'':' err');P2.live(m.textContent)}};
+ P2.mount('translator',view,()=>{S.tok++;S.busy=false});
 }
-/* ===== AI Writing Assistant (#writer): local template engine (DEMO) + UI. Provider layer decides demo vs API. ===== */
-const WR={
- TYPES:['bio','caption','description','post'],TONES:['friendly','professional','casual','inspirational'],
- EMO:{friendly:['😊','✨','💛'],casual:['😎','🔥','🙌'],inspirational:['🌟','💪','🚀'],professional:[]},
- OPEN:{
-  en:{friendly:['Hey everyone!','Hi friends!','Hello and welcome!','Good to see you here!'],professional:['Welcome.','Thank you for visiting.','A short introduction.','Quality and care, every time.'],casual:['Okay, real talk:','So here is the thing:','Quick update:','Just saying:'],inspirational:['Dream big.','Start where you are.','Small steps, big change.','Keep going.']},
-  bn:{friendly:['হ্যালো বন্ধুরা!','সবাইকে শুভেচ্ছা!','কেমন আছেন সবাই?','আপনাদের জন্য একটি ছোট খবর!'],professional:['স্বাগতম।','আমাদের পেজে আসার জন্য ধন্যবাদ।','একটি সংক্ষিপ্ত পরিচিতি।','মান ও যত্ন, প্রতিবার।'],casual:['আরে শোনো,','একটা কথা বলি,','দ্রুত একটা আপডেট:','সোজা কথা:'],inspirational:['বড় স্বপ্ন দেখুন।','যেখানে আছেন সেখান থেকেই শুরু করুন।','ছোট ছোট পদক্ষেপেই বড় পরিবর্তন।','থেমে যাবেন না।']}},
- CLOSE:{
-  en:{friendly:['Thanks for being here!','Your support means a lot.','Tell me what you think!','Let us connect.'],professional:['Contact us to learn more.','Message us for details.','Thank you for your time.','We look forward to hearing from you.'],casual:['What do you think?','Drop a comment!','That is it for now.','See you around!'],inspirational:['Begin today.','Every step counts.','You can do this.','Make it happen.']},
-  bn:{friendly:['এখানে থাকার জন্য ধন্যবাদ!','আপনাদের সমর্থনই আমার শক্তি।','আপনার মতামত জানান!','চলুন যুক্ত থাকি।'],professional:['বিস্তারিত জানতে যোগাযোগ করুন।','জানতে আমাদের মেসেজ করুন।','আপনার সময়ের জন্য ধন্যবাদ।','আপনার সাড়ার অপেক্ষায় থাকলাম।'],casual:['তোমার কী মনে হয়?','কমেন্টে জানিও!','আজকের মতো এটুকুই।','আবার দেখা হবে!'],inspirational:['আজই শুরু করুন।','প্রতিটি ধাপই গুরুত্বপূর্ণ।','আপনি পারবেন।','সম্ভব করে তুলুন।']}},
- BODY:{
-  en:{bio:['{topic} lover. Always learning.','Exploring {topic} every day.','Sharing my journey with {topic}.','All about {topic}.'],
-   caption:['Another day, another moment of {topic}.','{topic} makes everything better.','Finding joy in {topic}.','Little moments of {topic}.'],
-   description:['Discover everything about {topic} in one place.','A simple and helpful guide to {topic}.','Everything you need to know about {topic}.','Practical ideas and information about {topic}.'],
-   post:['Today I want to talk about {topic}.','I have been thinking about {topic} lately.','Here is what {topic} means to me.','Let us talk about {topic}.']},
-  bn:{bio:['{topic} নিয়ে আমার পথচলা।','{topic} ভালোবাসি, নতুন কিছু শিখি ও শেখাই।','{topic} নিয়ে প্রতিদিন নতুন কিছু করার চেষ্টা।','{topic} আমার শখ, আমার গল্প।'],
-   caption:['{topic} নিয়ে আজকের মুহূর্ত।','{topic} নিয়ে ছোট ছোট মুহূর্তেই সুন্দর গল্প।','{topic} নিয়ে কাটানো সময়টাই সবচেয়ে সুন্দর।','প্রতিদিনের গল্পে {topic}।'],
-   description:['{topic} নিয়ে এখানে পাবেন সহজ ও কাজের তথ্য।','{topic} সম্পর্কে জানার জন্য একটি সহজ গাইড।','{topic} নিয়ে যা যা জানা দরকার, সব এক জায়গায়।','{topic} নিয়ে বাস্তব ধারণা ও দরকারি তথ্য।'],
-   post:['আজ {topic} নিয়ে কিছু কথা বলতে চাই।','কিছুদিন ধরে {topic} নিয়ে ভাবছি।','{topic} আমার কাছে কী, সেটাই আজ লিখছি।','চলুন {topic} নিয়ে কথা বলি।']}},
- gcd:(a,b)=>b?WR.gcd(b,a%b):a,
- clean:s=>String(s||'').normalize('NFC').replace(/\s+/g,' ').trim(),
- kws:s=>String(s||'').split(/[,\n;،]+/).map(WR.clean).filter(Boolean).filter((x,i,a)=>a.findIndex(y=>y.toLowerCase()==x.toLowerCase())==i).slice(0,6),
- /* deterministic: same inputs + variant -> same text; each variant 0..63 is a different combination of opener/body/closer */
- generate(o){const lang=o.lang=='bn'?'bn':'en',type=WR.TYPES.includes(o.type)?o.type:'bio',tone=WR.TONES.includes(o.tone)?o.tone:'friendly';
-  let topic=WR.clean(o.text);const name=WR.clean(o.name),kws=WR.kws(o.keywords),variant=Math.max(0,Math.floor(+o.variant||0));
-  const OP=WR.OPEN[lang][tone],CL=WR.CLOSE[lang][tone],BD=WR.BODY[lang][type];const total=OP.length*BD.length*CL.length;
-  let step=37;while(WR.gcd(step,total)!=1)step++;const n=(AI.hash(lang+type+tone+topic.toLowerCase())+variant*step)%total;
-  const oi=n%OP.length,bi=Math.floor(n/OP.length)%BD.length,ci=Math.floor(n/(OP.length*BD.length))%CL.length;
-  const sub=(tpl)=>{let tp=topic;if(lang=='en'&&tpl.startsWith('{topic}'))tp=tp.charAt(0).toUpperCase()+tp.slice(1);return tpl.replace('{topic}',tp)};
-  const body=sub(BD[bi]),op=OP[oi],cl=CL[ci],em=o.emoji===false?[]:WR.EMO[tone],e0=em[n%Math.max(1,em.length)]||'',e1=em[(n+1)%Math.max(1,em.length)]||'';
-  const sep=lang=='bn'?'।':'.';let out;
-  if(type=='bio'){let l1=(name?name+' | ':'')+(e0?e0+' ':'')+body,l2=kws.length?kws.join(' • '):'',l3=cl;const j=a=>a.filter(Boolean).join('\n');out=j([l1,l2,l3]);if(AI.count(out)>150)out=j([l1,l2]);if(AI.count(out)>150)out=l1;if(AI.count(out)>150)out=body}
-  else if(type=='caption'){out=op+' '+body+' '+cl+(e0?' '+e0:'')+(e1&&e1!=e0?e1:'')}
-  else if(type=='description'){out=body+(kws.length?' '+(lang=='bn'?'বিষয়: ':'Topics: ')+kws.join(lang=='bn'?', ':', ')+sep:'')+' '+cl+(name?'\n— '+name:'')}
-  else{out=op+(e0?' '+e0:'')+'\n\n'+body+(kws.length?'\n'+kws.map(k=>'• '+k).join('\n'):'')+'\n\n'+cl+(e1?' '+e1:'')+(name?'\n— '+name:'')}
-  return{text:out,mode:'generate',type,tone,lang,variant,variants:total}}
-};
-TN_API.register('writer',async i=>{
- if(i.mode&&i.mode!='generate')throw new TN_API.Error('bad_request','Demo writer only generates new text (mode "generate")');
- return WR.generate(i)});
+/* ===== AI Writing Assistant (#writer): live API only, no templates ===== */
 function writerPage(){
- const t=P2.t,S={type:'bio',tone:'friendly',lang:'bn',topic:'',name:'',kw:'',emoji:true,out:'',variant:0,key:'',busy:false,err:'',msg:'',mode:null,fell:false,gen:false,tok:0};
- const LIM={topic:200,name:60,kw:200};
- const note=()=>t(`ডেমো মোডে লেখা ডিভাইসে থাকা তৈরি টেমপ্লেট ও নিয়ম থেকে বানানো হয়, এআই থেকে নয়। তাই লেখাগুলো সাধারণ ধাঁচের — প্রকাশের আগে নিজের মতো সম্পাদনা করে নিন।`,`In demo mode the text is built on your device from ready-made templates and rules, not by AI. Results are generic, so edit them to sound like you before posting.`);
- const TL={bio:t('বায়ো','Bio'),caption:t('ক্যাপশন','Caption'),description:t('বর্ণনা','Description'),post:t('ছোট পোস্ট','Short post')},
-  TO={friendly:t('বন্ধুত্বপূর্ণ','Friendly'),professional:t('পেশাদার','Professional'),casual:t('ক্যাজুয়াল','Casual'),inspirational:t('অনুপ্রেরণামূলক','Inspirational')};
+ const t=P2.t,S={task:'generate',type:'caption',tone:'friendly',lang:'bn',text:'',name:'',kw:'',emoji:true,out:'',variant:0,key:'',busy:false,err:'',code:'',msg:'',gen:false,tok:0};
+ const MAX=()=>TN_API.config.writer.maxInputChars;
+ const TASK={generate:t('নতুন লেখা','Write new'),rewrite:t('নতুন করে লেখা','Rewrite'),grammar:t('ব্যাকরণ ঠিক করা','Fix grammar'),expand:t('বড় করা','Expand'),summarize:t('সারসংক্ষেপ','Summarize')};
+ const TL={caption:t('ক্যাপশন','Caption'),facebook:t('ফেসবুক পোস্ট','Facebook post'),instagram:t('ইনস্টাগ্রাম পোস্ট','Instagram post'),bio:t('বায়ো','Bio'),description:t('পেশাদার বর্ণনা','Professional description'),product:t('পণ্যের বর্ণনা','Product description'),marketing:t('মার্কেটিং কপি','Marketing copy'),post:t('ছোট পোস্ট','Short post')};
+ const TO={friendly:t('বন্ধুত্বপূর্ণ','Friendly'),professional:t('পেশাদার','Professional'),casual:t('ক্যাজুয়াল','Casual'),inspirational:t('অনুপ্রেরণামূলক','Inspirational'),persuasive:t('বিক্রয়মুখী','Persuasive'),formal:t('আনুষ্ঠানিক','Formal')};
+ const LG={auto:t('ইনপুটের মতো','Same as input'),bn:t('বাংলা','Bengali'),en:t('ইংরেজি','English'),banglish:'Banglish'};
  const opts=(o,v)=>Object.keys(o).map(k=>`<option value="${k}"${k==v?' selected':''}>${o[k]}</option>`).join('');
- const inKey=()=>[S.type,S.tone,S.lang,S.topic.trim().toLowerCase(),S.name.trim(),S.kw.trim(),S.emoji].join('|');
- const view=()=>{app.innerHTML=P2.shell('text',t('এআই রাইটিং অ্যাসিস্ট্যান্ট','AI Writing Assistant'),tnE(t('বায়ো, ক্যাপশন, বর্ণনা ও ছোট পোস্ট লিখতে সাহায্য নিন।','Get help writing bios, captions, descriptions and short posts.')),`
- ${AI.bar()}
- <div class="p2-row"><label class="p2-l2" for="wrtype">${t('কনটেন্টের ধরন','Content type')}<select id="wrtype">${opts(TL,S.type)}</select></label>
-  <label class="p2-l2" for="wrlang">${t('ভাষা','Language')}<select id="wrlang"><option value="bn"${S.lang=='bn'?' selected':''}>${t('বাংলা','Bengali')}</option><option value="en"${S.lang=='en'?' selected':''}>${t('ইংরেজি','English')}</option></select></label>
-  <label class="p2-l2" for="wrtone">${t('টোন','Tone')}<select id="wrtone">${opts(TO,S.tone)}</select></label></div>
- <div class="p2-row"><label class="p2-l2" for="wrtopic" style="flex:2 1 260px">${t('বিষয় বা কীওয়ার্ড (আবশ্যক)','Topic or keyword (required)')}<input id="wrtopic" type="text" maxlength="${LIM.topic}" value="${tnE(S.topic)}" placeholder="${tnE(t('যেমন: ফটোগ্রাফি, রান্না, ফিটনেস','e.g. photography, cooking, fitness'))}" autocomplete="off"></label>
-  <label class="p2-l2" for="wrname">${t('নাম (ঐচ্ছিক)','Name (optional)')}<input id="wrname" type="text" maxlength="${LIM.name}" value="${tnE(S.name)}" autocomplete="off"></label></div>
- <div class="p2-row"><label class="p2-l2" for="wrkw" style="flex:2 1 260px">${t('অতিরিক্ত বিষয় (কমা দিয়ে, ঐচ্ছিক)','More topics (comma-separated, optional)')}<input id="wrkw" type="text" maxlength="${LIM.kw}" value="${tnE(S.kw)}" autocomplete="off"></label>
-  <label class="p2-ck" for="wremoji" style="align-self:center;min-height:44px"><input id="wremoji" type="checkbox"${S.emoji?' checked':''}> ${t('ইমোজি যোগ করুন','Include emoji')}</label></div>
+ const isNew=()=>S.task=='generate',toned=()=>!['grammar','summarize'].includes(S.task);
+ const view=()=>{app.innerHTML=P2.shell('text',t('এআই রাইটিং অ্যাসিস্ট্যান্ট','AI Writing Assistant'),tnE(t('ক্যাপশন, পোস্ট, পণ্যের বর্ণনা লিখুন, অথবা আপনার লেখা সুন্দর করুন।','Write captions, posts and product copy, or improve your own text.')),`
+ <div class="p2-row"><label class="p2-l2" for="wrtask">${t('কাজ','Task')}<select id="wrtask">${opts(TASK,S.task)}</select></label>
+  ${isNew()?`<label class="p2-l2" for="wrtype">${t('কনটেন্টের ধরন','Content type')}<select id="wrtype">${opts(TL,S.type)}</select></label>`:''}
+  <label class="p2-l2" for="wrlang">${t('ভাষা','Language')}<select id="wrlang">${opts(isNew()?{bn:LG.bn,en:LG.en,banglish:LG.banglish}:LG,S.lang)}</select></label>
+  ${toned()?`<label class="p2-l2" for="wrtone">${t('টোন','Tone')}<select id="wrtone">${opts(TO,S.tone)}</select></label>`:''}</div>
+ <label class="p2-l" for="wrtopic">${isNew()?t('বিষয় বা বিবরণ (আবশ্যক)','Topic or details (required)'):t('আপনার লেখা (আবশ্যক)','Your text (required)')}</label>
+ <textarea id="wrtopic" class="p2-ta" dir="auto" style="min-height:${isNew()?100:160}px" maxlength="${MAX()}" spellcheck="false" placeholder="${tnE(isNew()?t('কী নিয়ে লিখবেন?','What should it be about?'):t('এখানে লেখা পেস্ট করুন…','Paste your text here…'))}">${tnE(S.text)}</textarea>
+ <div class="p2-kv"><span id="wrin"></span></div>
+ ${isNew()?`<div class="p2-row"><label class="p2-l2" for="wrname">${t('নাম বা ব্র্যান্ড (ঐচ্ছিক)','Name or brand (optional)')}<input id="wrname" type="text" maxlength="60" value="${tnE(S.name)}" autocomplete="off"></label>
+  <label class="p2-l2" for="wrkw" style="flex:2 1 260px">${t('যে শব্দগুলো থাকবে (ঐচ্ছিক)','Words to include (optional)')}<input id="wrkw" type="text" maxlength="200" value="${tnE(S.kw)}" autocomplete="off"></label></div>`:''}
+ ${toned()?`<label class="p2-ck" for="wremoji"><input id="wremoji" type="checkbox"${S.emoji?' checked':''}> ${t('ইমোজি যোগ করুন','Include emoji')}</label>`:''}
  <div class="p2-row"><button type="button" class="btn p2b" id="wrgo"${S.busy?' disabled':''}>${S.busy?`<span class="p2-busy"><i></i>${t('লেখা তৈরি হচ্ছে…','Writing…')}</span>`:t('লেখা তৈরি করুন','Generate')}</button><button type="button" class="btn o p2b" id="wrre"${S.gen&&!S.busy?'':' disabled'}>${t('আবার তৈরি করুন','Regenerate')}</button><button type="button" class="btn o p2b" id="wrclr">${t('মুছুন','Clear')}</button></div>
- <p id="wrmsg" class="p2-msg${S.err?' err':''}" role="status" aria-live="polite">${S.err||S.msg}</p>
+ <p id="wrmsg" class="p2-msg${S.err?' err':''}" role="status" aria-live="polite">${S.err||S.msg}</p>${AI.signin(S.code)}
  <label class="p2-l" for="wro">${t('ফলাফল (সম্পাদনা করা যায়)','Result (editable)')}</label>
- <textarea id="wro" class="p2-ta" style="min-height:180px" spellcheck="false" placeholder="${tnE(t('তৈরি করা লেখা এখানে দেখা যাবে। এখানে সরাসরি সম্পাদনা করতে পারবেন।','Generated text will appear here. You can edit it directly.'))}">${tnE(S.out)}</textarea>
- <div class="p2-row"><span class="p2-kv" id="wrcnt" style="margin:0"></span><button type="button" class="btn o p2b" id="wrcopy"${S.out.trim()?'':' disabled'}>${t('কপি','Copy')}</button></div>
- ${S.type=='bio'?`<p class="mut p2-s" style="font-size:13px">${t('বায়োর অক্ষর সীমা প্ল্যাটফর্ম ভেদে আলাদা; সাধারণত প্রায় ১৫০ অক্ষর। এই ডেমো সীমার মধ্যে রাখার চেষ্টা করে।','Bio limits vary by platform, often around 150 characters. The demo tries to stay within that.')}</p>`:''}`);
-  AI.paint(S.mode,S.fell,note(),S.gen);cnt();bind()};
- const cnt=()=>{const e=document.getElementById('wrcnt');if(e)e.innerHTML=`<span>${t('অক্ষর','Characters')}: <b>${AI.count(S.out)}</b></span> <span>${t('শব্দ','Words')}: <b>${(S.out.trim().match(/[\p{L}\p{M}\p{N}]+/gu)||[]).length}</b></span>`};
- const gen=async(re)=>{S.err='';S.msg='';const topic=S.topic.trim();
-  if(!topic){S.err=t('আগে একটি বিষয় বা কীওয়ার্ড লিখুন।','Enter a topic or keyword first.');view();document.getElementById('wrtopic').focus();return}
-  if([...topic].length>LIM.topic){S.err=t('বিষয় খুব বড়।','The topic is too long.');view();return}
-  const k=inKey();if(!re||k!=S.key)S.variant=0;else S.variant++;S.key=k;
+ <textarea id="wro" class="p2-ta" dir="auto" style="min-height:180px" spellcheck="false" placeholder="${tnE(t('তৈরি করা লেখা এখানে দেখা যাবে।','Generated text will appear here.'))}">${tnE(S.out)}</textarea>
+ <div class="p2-row"><span class="p2-kv" id="wrcnt" style="margin:0"></span><button type="button" class="btn o p2b" id="wrcopy"${S.out.trim()?'':' disabled'}>${t('কপি','Copy')}</button></div>${AI.privacy()}`);
+  cnt();bind()};
+ const cnt=()=>{const a=document.getElementById('wrin');if(a)a.textContent=AI.count(S.text)+' / '+MAX();const e=document.getElementById('wrcnt');if(e)e.innerHTML=`<span>${t('অক্ষর','Characters')}: <b>${AI.count(S.out)}</b></span> <span>${t('শব্দ','Words')}: <b>${(S.out.trim().match(/[\p{L}\p{M}\p{N}]+/gu)||[]).length}</b></span>`};
+ const gen=async(re)=>{if(S.busy)return;S.err=S.msg=S.code='';const x=S.text.trim();
+  if(!x){S.err=isNew()?t('আগে বিষয় লিখুন।','Enter a topic first.'):t('আগে আপনার লেখা দিন।','Enter your text first.');view();document.getElementById('wrtopic').focus();return}
+  if(S.text.length>MAX()){S.err=t(`লেখা ${MAX()} অক্ষরের বেশি।`,`The text is longer than ${MAX()} characters.`);view();return}
+  const input={text:x,mode:S.task,lang:S.lang,tone:S.tone,emoji:S.emoji};if(isNew())Object.assign(input,{type:S.type,name:S.name.trim(),keywords:S.kw.trim()});
+  const k=JSON.stringify(input);if(!re||k!=S.key)S.variant=0;else S.variant++;S.key=k;input.variant=S.variant;
   const tok=++S.tok;S.busy=true;view();
-  try{const r=await TN_API.run('writer',{text:topic,mode:'generate',type:S.type,tone:S.tone,lang:S.lang,name:S.name.trim(),keywords:S.kw.trim(),emoji:S.emoji,variant:S.variant});if(tok!=S.tok)return;S.busy=false;S.mode=r.mode;S.fell=!!r.fellBack;S.out=String(r.data.text||'');S.gen=true;if(!S.out.trim()){S.err=t('কোনো লেখা পাওয়া যায়নি।','No text was returned.')}else S.msg=re?t('নতুন সংস্করণ তৈরি হয়েছে।','New version generated.'):t('লেখা তৈরি হয়েছে।','Text generated.')}
-  catch(e){if(tok!=S.tok)return;S.busy=false;S.err=AI.errMsg(e)}
+  try{const r=await TN_API.run('writer',input);if(tok!=S.tok)return;S.busy=false;const o=String(r.data.text||'');if(!o.trim())S.err=t('কোনো লেখা পাওয়া যায়নি।','No text was returned.');else{S.out=o;S.gen=true;S.msg=re?t('নতুন সংস্করণ তৈরি হয়েছে।','New version generated.'):t('লেখা তৈরি হয়েছে।','Text generated.')}}
+  catch(e){if(tok!=S.tok)return;S.busy=false;S.code=e.code;S.err=AI.errMsg(e)}
   view();P2.live(S.err||S.msg)};
  const bind=()=>{const $=id=>document.getElementById(id);
-  const on=(id,k)=>{$(id).onchange=e=>{S[k]=e.target.value}};on('wrtype','type');on('wrlang','lang');on('wrtone','tone');
-  $('wrtype').addEventListener('change',()=>view());
-  $('wrtopic').oninput=e=>{S.topic=e.target.value};$('wrname').oninput=e=>{S.name=e.target.value};$('wrkw').oninput=e=>{S.kw=e.target.value};$('wremoji').onchange=e=>{S.emoji=e.target.checked};
-  $('wrtopic').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();gen(false)}};
+  const sel=(id,k)=>{const e=$(id);if(e)e.onchange=v=>{S[k]=v.target.value;if(k=='task'){if(!isNew())S.lang='auto';else if(S.lang=='auto')S.lang='bn';S.out='';S.gen=false;S.err=S.msg=S.code='';view()}}};
+  sel('wrtask','task');sel('wrtype','type');sel('wrlang','lang');sel('wrtone','tone');
+  $('wrtopic').oninput=e=>{S.text=e.target.value;cnt()};
+  const nm=$('wrname');if(nm){nm.oninput=e=>{S.name=e.target.value};$('wrkw').oninput=e=>{S.kw=e.target.value}}
+  const em=$('wremoji');if(em)em.onchange=e=>{S.emoji=e.target.checked};
   $('wro').oninput=e=>{S.out=e.target.value;cnt();$('wrcopy').disabled=!S.out.trim()};
   $('wrgo').onclick=()=>gen(false);$('wrre').onclick=()=>gen(true);
-  $('wrclr').onclick=()=>{S.tok++;Object.assign(S,{topic:'',name:'',kw:'',out:'',variant:0,key:'',gen:false,err:'',msg:'',busy:false});view();$('wrtopic').focus()};
+  $('wrclr').onclick=()=>{S.tok++;Object.assign(S,{text:'',name:'',kw:'',out:'',variant:0,key:'',gen:false,err:'',code:'',msg:'',busy:false});view();$('wrtopic').focus()};
   $('wrcopy').onclick=async()=>{const ok=await P2.copy(S.out);const m=$('wrmsg');m.textContent=ok?t('কপি হয়েছে।','Copied.'):t('কপি করা যায়নি। লেখাটি সিলেক্ট করে কপি করুন।','Could not copy. Select the text and copy it manually.');m.className='p2-msg'+(ok?'':' err');P2.live(m.textContent)}};
- P2.mount('writer',()=>view(),()=>{S.tok++});
- AI.mode('writer').then(m=>{if(S.mode==null){S.mode=m;if(P2.cur&&P2.cur.route=='writer')AI.paint(S.mode,S.fell,note(),S.gen)}});
+ P2.mount('writer',view,()=>{S.tok++;S.busy=false});
 }
-/* ===== Hashtag Suggestions (#hashtags): local keyword extraction + curated dictionary (DEMO) + UI.
-   Suggestions only. NOT trending, NOT popularity data, NOT live social-media data. ===== */
+/* ===== AI Hashtag Generator (#hashtags): live API only. Suggestions, NOT trend or popularity data. ===== */
 const HT={
- STOP_EN:'best good great nice really a an the and or of to in on for with at by from is are was were be been it this that these those my our your their i we you he she they about as but if so not no do does did have has had will can just very more most some any all today new get got make made me us them its into than then there here what who how'.split(' '),
- STOP_BN:'আমি আমার আমরা আমাদের তুমি তোমার আপনি আপনার সে তার তারা তাদের এই ওই এটি এটা ওটা এবং ও আর কিন্তু অথবা বা যে যা কী কি কেন না নেই আছে হয় হবে করে করা করি জন্য থেকে সাথে মধ্যে একটি একটা এক খুব অনেক সব আজ এখন তাই যদি তখন কোনো কিছু হতে হয়েছে ছিল আছি নিয়ে দিয়ে পর পরে'.split(' '),
- /* id: [en triggers, bn triggers, en tags, bn tags] */
- CAT:{
-  photography:['photo photograph camera portrait lens shoot','ছবি ফটো ক্যামেরা তোলা','photography photooftheday portraitphotography streetphotography photographer visualstorytelling capturemoments candid goldenhour cameralife','ফটোগ্রাফি ছবি ক্যামেরা ছবির_গল্প ফটোগ্রাফার'],
-  travel:['travel trip tour journey vacation explore hiking beach','ভ্রমণ ঘোরাঘুরি সফর বেড়ান পাহাড় সমুদ্র','travel wanderlust explore traveldiaries vacation adventure roadtrip holiday beachlife traveltheworld','ভ্রমণ ঘোরাঘুরি ভ্রমণকাহিনি বেড়াতে_যাই সফরনামা'],
-  food:['food recipe cook baking restaurant eat dessert biryani tea coffee','খাবার রান্না রেসিপি খাদ্য ভোজন চা কফি বিরিয়ানি মিষ্টি','food foodie homemade recipe cooking delicious foodlover tasty streetfood yummy','খাবার রান্না রেসিপি ঘরোয়া_খাবার ভোজনরসিক স্বাদ'],
-  fitness:['fitness gym workout exercise yoga run training','ব্যায়াম জিম যোগব্যায়াম ফিটনেস দৌড়','fitness workout gym fitnessmotivation healthylifestyle training yoga strong cardio wellness','ফিটনেস ব্যায়াম সুস্থ_জীবন জিম যোগব্যায়াম'],
-  fashion:['fashion style outfit clothes dress saree panjabi','ফ্যাশন পোশাক শাড়ি পাঞ্জাবি সাজ','fashion style ootd outfitoftheday fashionista streetstyle menswear styleinspo fashionblogger lookbook','ফ্যাশন পোশাক শাড়ি স্টাইল ফ্যাশনপ্রেমী'],
-  beauty:['beauty makeup skincare hair cosmetic','সৌন্দর্য মেকআপ ত্বক চুল','beauty makeup skincare skincareroutine selfcare beautytips haircare glow','সৌন্দর্য মেকআপ ত্বকের_যত্ন চুলের_যত্ন রূপচর্চা'],
-  technology:['tech technology software coding programming app gadget developer website','প্রযুক্তি সফটওয়্যার কোডিং অ্যাপ প্রোগ্রামিং','technology tech coding programming developer software webdevelopment innovation gadgets techtips','প্রযুক্তি প্রোগ্রামিং সফটওয়্যার ডিজিটাল_বাংলাদেশ কোডিং'],
-  business:['business startup marketing entrepreneur brand sales shop store','ব্যবসা উদ্যোক্তা মার্কেটিং দোকান ব্র্যান্ড','business entrepreneur startup smallbusiness marketing branding success businesstips onlinebusiness growth','ব্যবসা উদ্যোক্তা অনলাইন_ব্যবসা স্টার্টআপ ব্র্যান্ড'],
-  education:['education study learn school student exam course university','শিক্ষা পড়াশোনা শিক্ষার্থী পরীক্ষা স্কুল বিশ্ববিদ্যালয়','education learning study student studygram knowledge school onlinelearning studymotivation university','শিক্ষা পড়াশোনা শিক্ষার্থী জ্ঞান পরীক্ষার_প্রস্তুতি'],
-  music:['music song singer guitar band concert','গান সংগীত গায়ক সুর ব্যান্ড','music musician song singer livemusic guitar newmusic musiclover songwriter acoustic','গান সংগীত সুর গানের_জগৎ গায়ক'],
-  art:['art draw drawing painting design illustration sketch craft','শিল্প আঁকা চিত্র নকশা আর্ট','art artist drawing painting illustration sketch digitalart creative artwork design','শিল্প শিল্পী আঁকাআঁকি চিত্রকলা আর্ট'],
-  nature:['nature tree flower river mountain sky sunset forest rain','প্রকৃতি গাছ ফুল নদী পাহাড় আকাশ বৃষ্টি সূর্যাস্ত বন','nature naturelovers landscape sunset outdoors flowers sky greenery riverside mothernature','প্রকৃতি প্রকৃতিপ্রেম সূর্যাস্ত নদী আকাশ বৃষ্টি'],
-  gaming:['game gaming gamer esports','গেম গেমিং গেমার','gaming gamer gameplay videogames esports streamer pcgaming mobilegaming gamingcommunity gamenight','গেমিং গেমার ভিডিও_গেম'],
-  health:['health wellness medical doctor diet mental','স্বাস্থ্য ডাক্তার চিকিৎসা খাদ্যাভ্যাস','health wellness healthy healthtips selfcare mentalhealth nutrition healthylifestyle medical wellbeing','স্বাস্থ্য সুস্থ_থাকুন স্বাস্থ্যকথা পুষ্টি'],
-  motivation:['motivation inspire success goal dream mindset positive','অনুপ্রেরণা স্বপ্ন সাফল্য লক্ষ্য ইতিবাচক','motivation inspiration mindset success goals dreambig positivity growth believeinyourself nevergiveup','অনুপ্রেরণা সাফল্য স্বপ্ন ইতিবাচক_চিন্তা লক্ষ্য'],
-  family:['family mother father kids child baby parents','পরিবার মা বাবা সন্তান শিশু','family familytime parenting kids motherhood together familylove babies weekend love','পরিবার মা বাবা শিশু পারিবারিক_মুহূর্ত'],
-  sports:['sport football cricket match team player tournament','খেলা ক্রিকেট ফুটবল ম্যাচ দল খেলোয়াড়','sports cricket football match team athlete teamwork fans game training','খেলা ক্রিকেট ফুটবল খেলোয়াড় ম্যাচ'],
-  pets:['pet dog cat puppy kitten bird','পোষা কুকুর বিড়াল পাখি','pets dog cat petlovers puppy kitten animals doglover catlover cutepets','পোষাপ্রাণী কুকুর বিড়াল পাখি প্রাণীপ্রেম'],
-  wedding:['wedding bride groom marriage engagement','বিয়ে বিবাহ বউ বর আকদ হলুদ','wedding bride groom weddingday weddingphotography marriage engagement justmarried bridal weddinginspiration','বিয়ে বিবাহ বিয়ের_ছবি বউ বিয়ের_সাজ'],
-  bangladesh:['bangladesh dhaka chittagong sylhet coxsbazar','বাংলাদেশ ঢাকা চট্টগ্রাম সিলেট কক্সবাজার বাংলা','bangladesh dhaka visitbangladesh bangladeshi sonarbangla','বাংলাদেশ ঢাকা আমার_বাংলাদেশ সোনার_বাংলা বাংলা']},
  PLAT:{instagram:{n:15},facebook:{n:5},tiktok:{n:5},youtube:{n:8},x:{n:3},linkedin:{n:5}},
- _c:null,
- cats(){if(HT._c)return HT._c;HT._c=Object.entries(HT.CAT).map(([id,[a,b,c,d]])=>({id,te:a.split(' '),tb:b.split(' '),en:c.split(' '),bn:d.split(' ')}));return HT._c},
- words:s=>(String(s||'').normalize('NFC').replace(/[#@]/g,' ').match(/[\p{L}\p{M}\p{N}]+/gu)||[]),
- clean(tag){return String(tag).normalize('NFC').replace(/^#+/,'').replace(/[^\p{L}\p{M}\p{N}_]/gu,'').slice(0,60)},
- camel(ws){return ws.map((w,i)=>HT.isBn(w)?w:(i?w.charAt(0).toUpperCase()+w.slice(1):w)).join('')},
- isBn:w=>/[ঀ-৿]/.test(w),
- /* 1) keywords from the user's own text */
- extract(text){const toks=HT.words(text).map(w=>w.toLowerCase()),stop=new Set(HT.STOP_EN.concat(HT.STOP_BN));const freq=new Map(),first=new Map();
-  toks.forEach((w,i)=>{if(stop.has(w)||/^\p{N}+$/u.test(w)||[...w].length<2)return;freq.set(w,(freq.get(w)||0)+1);if(!first.has(w))first.set(w,i)});
-  const score=w=>freq.get(w)*3+Math.min(4,[...w].length/3)+Math.max(0,3-first.get(w)/Math.max(1,toks.length)*3);
-  const kws=[...freq.keys()].sort((a,b)=>score(b)-score(a)||first.get(a)-first.get(b));
-  /* bigrams: neighbouring non-stop words in the original order */
-  const bi=[],seen=new Set();for(let i=0;i<toks.length-1;i++){const a=toks[i],b=toks[i+1];if(stop.has(a)||stop.has(b)||freq.get(a)===undefined||freq.get(b)===undefined)continue;const k=a+' '+b;if(seen.has(k))continue;seen.add(k);bi.push([a,b])}
-  return{kws,bi,toks}},
- match(toks){const res=[];for(const c of HT.cats()){let sc=0;for(const w of toks){if(c.te.includes(w))sc+=2;else if(w.length>=4&&c.te.some(t=>t.length>=4&&(w.startsWith(t)||t.startsWith(w))))sc+=1;if(HT.isBn(w)&&c.tb.some(t=>[...t].length>=3&&w.includes(t)))sc+=2}if(sc>0)res.push({c,sc})}return res.sort((a,b)=>b.sc-a.sc).slice(0,3)},
- generate(o){const lang=['bn','en','both'].includes(o.lang)?o.lang:'en',count=Math.min(30,Math.max(3,Math.round(+o.count||15))),variant=Math.max(0,Math.floor(+o.variant||0));
-  const {kws,bi,toks}=HT.extract(o.text);const m=HT.match(toks);
-  const out=[],seen=new Set();const push=t=>{t=HT.clean(t);if(!t||/^\p{N}+$/u.test(t)||[...t].length<2)return;const k=t.toLowerCase();if(seen.has(k))return;seen.add(k);out.push('#'+t)};
-  /* tier 1: your own keywords (+ compounds) always come first */
-  const cap1=Math.max(1,Math.ceil(count*.5));kws.slice(0,cap1).forEach(w=>push(w));
-  bi.slice(0,2).forEach(([a,b])=>{push(HT.isBn(a)||HT.isBn(b)?a+'_'+b:HT.camel([a,b]))});
-  /* tier 2: curated tags of matched categories, round-robin, reshuffled by variant */
-  const lists=m.map(x=>{let l=[];if(lang=='en')l=x.c.en.slice();else if(lang=='bn')l=x.c.bn.slice();else{const e=x.c.en,b=x.c.bn;for(let i=0;i<Math.max(e.length,b.length);i++){if(b[i])l.push(b[i]);if(e[i])l.push(e[i])}}return l});
-  if(variant>0){const r=AI.rng(AI.hash(o.text+'|'+lang)+variant*7919);lists.forEach(l=>{for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[l[i],l[j]]=[l[j],l[i]]}})}
-  const pool=[];for(let i=0;lists.some(l=>i<l.length);i++)lists.forEach(l=>{if(l[i])pool.push(l[i])});
-  const tier1=out.length;pool.forEach(t=>push(t));
-  /* tier 1 is trimmed to the first `count` entries; dictionary tags fill the rest */
-  const res=out.slice(0,count);
-  return{hashtags:res,keywords:kws.slice(0,8),categories:m.map(x=>x.c.id),variant,available:out.length,fromDictionary:res.length>tier1?res.length-Math.min(tier1,res.length):0}}
+ clean(tag){return String(tag).normalize('NFC').replace(/^#+/,'').replace(/[^\p{L}\p{M}\p{N}_]/gu,'').slice(0,60)}
 };
-TN_API.register('hashtags',async i=>{const r=HT.generate({text:i.text,count:i.count,lang:i.lang,variant:i.variant,platform:i.platform});return{hashtags:r.hashtags,keywords:r.keywords,categories:r.categories,available:r.available}});
 function hashtagsPage(){
- const t=P2.t,S={text:'',platform:'instagram',lang:'en',count:15,touched:false,sel:null,tags:[],variant:0,key:'',busy:false,err:'',msg:'',mode:null,fell:false,gen:false,info:null,tok:0};
+ const t=P2.t,S={text:'',platform:'instagram',lang:'en',count:15,touched:false,sel:null,tags:[],variant:0,key:'',busy:false,err:'',code:'',msg:'',gen:false,tok:0};
  const MAXC=()=>TN_API.config.hashtags.maxInputChars;
  const PN={instagram:'Instagram',facebook:'Facebook',tiktok:'TikTok',youtube:'YouTube',x:'X',linkedin:'LinkedIn'};
  const PT={instagram:t('ইনস্টাগ্রামে কয়েকটি প্রাসঙ্গিক ট্যাগই সাধারণত বেশি কাজের; অনেক ট্যাগ ঢালা ভালো নয়।','On Instagram a handful of relevant tags usually works better than many.'),facebook:t('ফেসবুকে সাধারণত ১–৫টি ট্যাগ যথেষ্ট।','On Facebook, 1–5 tags is usually enough.'),tiktok:t('টিকটকে সংক্ষিপ্ত ও প্রাসঙ্গিক কয়েকটি ট্যাগ রাখুন।','On TikTok, keep a few short, relevant tags.'),youtube:t('ইউটিউবে শিরোনাম ও বর্ণনার সাথে মিল আছে এমন ট্যাগ রাখুন।','On YouTube, choose tags that match your title and description.'),x:t('এক্সে ১–৩টি ট্যাগ সাধারণ রীতি।','On X, 1–3 tags is the common practice.'),linkedin:t('লিংকডইনে ৩–৫টি পেশাদার ট্যাগ রাখুন।','On LinkedIn, 3–5 professional tags are typical.')};
- const note=()=>t('ডেমো মোডে হ্যাশট্যাগ আপনার লেখা থেকে কীওয়ার্ড বের করে এবং ডিভাইসে থাকা একটি তৈরি তালিকা থেকে বানানো হয়।','In demo mode hashtags are built on your device from keywords in your text and a built-in curated list.');
  const view=()=>{const sel=S.sel||new Set();
-  app.innerHTML=P2.shell('social',t('হ্যাশট্যাগ সাজেশন','Hashtag Suggestions'),tnE(t('বিষয় অনুযায়ী প্রাসঙ্গিক হ্যাশট্যাগ আইডিয়া পান।','Get relevant hashtag ideas for your topic.')),`
- ${AI.bar()}
- <p class="wn" id="htdisc">${t('এগুলো আপনার লেখা ও একটি তৈরি তালিকা থেকে পাওয়া পরামর্শ। এগুলো ট্রেন্ডিং নয় এবং কোনো সোশ্যাল মিডিয়ার লাইভ ডেটার ওপর ভিত্তি করে নয়।','These are suggestions based on your text and a built-in list. They are not trending and are not based on live social-media data.')}</p>
+  app.innerHTML=P2.shell('social',t('এআই হ্যাশট্যাগ জেনারেটর','AI Hashtag Generator'),tnE(t('বিষয় বা ক্যাপশন থেকে প্রাসঙ্গিক হ্যাশট্যাগ পান।','Get relevant hashtags from a topic or caption.')),`
+ <p class="wn" id="htdisc">${t('এগুলো এআই-এর পরামর্শ। ট্রেন্ডিং বা জনপ্রিয়তার কোনো লাইভ ডেটা ব্যবহার করা হয় না।','These are AI suggestions. No live trend or popularity data is used.')}</p>
  <label class="p2-l" for="htin">${t('বিষয় বা কীওয়ার্ড (আবশ্যক)','Topic or keywords (required)')}</label>
- <textarea id="htin" class="p2-ta" style="min-height:110px" maxlength="${MAXC()}" spellcheck="false" placeholder="${tnE(t('যেমন: সূর্যাস্তের ছবি তুলি, ভ্রমণ ও প্রকৃতি','e.g. street photography and travel stories in Dhaka'))}">${tnE(S.text)}</textarea>
+ <textarea id="htin" class="p2-ta" dir="auto" style="min-height:110px" maxlength="${MAXC()}" spellcheck="false" placeholder="${tnE(t('যেমন: সূর্যাস্তের ছবি তুলি, ভ্রমণ ও প্রকৃতি','e.g. street photography and travel stories in Dhaka'))}">${tnE(S.text)}</textarea>
  <div class="p2-kv"><span id="htcnt"></span></div>
  <div class="p2-row"><label class="p2-l2" for="htplat">${t('প্ল্যাটফর্ম','Platform')}<select id="htplat">${Object.keys(PN).map(k=>`<option value="${k}"${k==S.platform?' selected':''}>${PN[k]}</option>`).join('')}</select></label>
-  <label class="p2-l2" for="htlang">${t('ভাষা','Language')}<select id="htlang"><option value="en"${S.lang=='en'?' selected':''}>${t('ইংরেজি','English')}</option><option value="bn"${S.lang=='bn'?' selected':''}>${t('বাংলা','Bengali')}</option><option value="both"${S.lang=='both'?' selected':''}>${t('উভয়','Both')}</option></select></label>
+  <label class="p2-l2" for="htlang">${t('ভাষা','Language')}<select id="htlang"><option value="en"${S.lang=='en'?' selected':''}>${t('ইংরেজি','English')}</option><option value="bn"${S.lang=='bn'?' selected':''}>${t('বাংলা','Bengali')}</option><option value="both"${S.lang=='both'?' selected':''}>${t('বাংলা ও ইংরেজি মিশিয়ে','Mixed Bengali and English')}</option></select></label>
   <label class="p2-l2" for="htn">${t('কতগুলো','How many')}<select id="htn">${[3,5,8,10,15,20,25,30].map(n=>`<option value="${n}"${n==S.count?' selected':''}>${n}</option>`).join('')}</select></label></div>
  <p class="mut p2-s" id="htplnote" style="font-size:13px">${PT[S.platform]} <i>${t('(সাধারণ রীতি, প্ল্যাটফর্মের নিয়ম নয়)','(common practice, not a platform rule)')}</i></p>
  <div class="p2-row"><button type="button" class="btn p2b" id="htgo"${S.busy?' disabled':''}>${S.busy?`<span class="p2-busy"><i></i>${t('তৈরি হচ্ছে…','Generating…')}</span>`:t('হ্যাশট্যাগ তৈরি করুন','Generate hashtags')}</button><button type="button" class="btn o p2b" id="htre"${S.gen&&!S.busy?'':' disabled'}>${t('আবার তৈরি করুন','Regenerate')}</button><button type="button" class="btn o p2b" id="htclr">${t('মুছুন','Clear')}</button></div>
- <p id="htmsg" class="p2-msg${S.err?' err':''}" role="status" aria-live="polite">${S.err||S.msg}</p>
+ <p id="htmsg" class="p2-msg${S.err?' err':''}" role="status" aria-live="polite">${S.err||S.msg}</p>${AI.signin(S.code)}
  <div id="htres">${S.gen?`<h2 class="tkh2" style="margin-top:6px">${t('পরামর্শ','Suggestions')}</h2><div class="p2-chips" id="htchips" role="group" aria-label="${tnE(t('হ্যাশট্যাগ','Hashtags'))}">${S.tags.map((h,i)=>`<button type="button" class="p2-chip" data-hx="${i}" aria-pressed="${sel.has(h)}">${tnE(h)}</button>`).join('')}</div>
-  <div class="p2-row"><span class="p2-kv" style="margin:0" id="htsel"></span><button type="button" class="btn p2b" id="htcopy"${sel.size?'':' disabled'}>${t('নির্বাচিত কপি','Copy selected')}</button><button type="button" class="btn o p2b" id="htall">${t('সব','Select all')}</button><button type="button" class="btn o p2b" id="htnone">${t('কোনোটি নয়','Select none')}</button></div>
-  ${S.info&&S.info.short?`<p class="mut">${S.info.short}</p>`:''}`:`<p class="mut">${t('তৈরি করলে পরামর্শগুলো এখানে দেখা যাবে।','Suggestions will appear here.')}</p>`}</div>`);
-  AI.paint(S.mode,S.fell,note(),S.gen);cnt();selc();bind()};
+  <div class="p2-row"><span class="p2-kv" style="margin:0" id="htsel"></span><button type="button" class="btn p2b" id="htcopy"${sel.size?'':' disabled'}>${t('নির্বাচিত কপি','Copy selected')}</button><button type="button" class="btn o p2b" id="htall">${t('সব','Select all')}</button><button type="button" class="btn o p2b" id="htnone">${t('কোনোটি নয়','Select none')}</button></div>`:`<p class="mut">${t('তৈরি করলে পরামর্শগুলো এখানে দেখা যাবে।','Suggestions will appear here.')}</p>`}</div>${AI.privacy()}`);
+  cnt();selc();bind()};
  const cnt=()=>{const e=document.getElementById('htcnt');if(e)e.textContent=AI.count(S.text)+' / '+MAXC()};
  const selc=()=>{const e=document.getElementById('htsel');if(e)e.textContent=t(`${(S.sel||new Set()).size}টি নির্বাচিত, মোট ${S.tags.length}`,`${(S.sel||new Set()).size} selected of ${S.tags.length}`)};
- const gen=async(re)=>{S.err=S.msg='';const x=S.text.trim();
+ const gen=async(re)=>{if(S.busy)return;S.err=S.msg=S.code='';const x=S.text.trim();
   if(!x){S.err=t('আগে একটি বিষয় বা কীওয়ার্ড লিখুন।','Enter a topic or keywords first.');S.gen=false;S.tags=[];view();document.getElementById('htin').focus();return}
-  if([...x].length>MAXC()){S.err=t('লেখা খুব বড়।','The text is too long.');view();return}
+  if(S.text.length>MAXC()){S.err=t('লেখা খুব বড়।','The text is too long.');view();return}
   const key=[x.toLowerCase(),S.lang,S.count,S.platform].join('|');if(!re||key!=S.key)S.variant=0;else S.variant++;S.key=key;
-  const tok=++S.tok;S.busy=true;view();
-  try{const r=await TN_API.run('hashtags',{text:x,count:S.count,lang:S.lang,platform:S.platform,variant:S.variant});if(tok!=S.tok)return;S.busy=false;S.mode=r.mode;S.fell=!!r.fellBack;
-   const arr=(r.data.hashtags||[]).map(h=>'#'+HT.clean(h)).filter(h=>h.length>1);S.tags=arr;S.sel=new Set(arr);S.gen=true;S.info=null;
-   if(!arr.length){S.err=t('এই লেখা থেকে ব্যবহারযোগ্য কীওয়ার্ড পাওয়া যায়নি। আরও নির্দিষ্ট শব্দ লিখুন (যেমন: ভ্রমণ, রান্না, ফটোগ্রাফি)।','No usable keywords were found in this text. Try more specific words (for example: travel, cooking, photography).');S.gen=false}
-   else{S.msg=re?t('নতুন পরামর্শ তৈরি হয়েছে।','New suggestions generated.'):t('হ্যাশট্যাগ তৈরি হয়েছে।','Hashtags generated.');if(arr.length<S.count&&r.mode=='demo')S.info={short:t(`আপনার লেখা থেকে ${arr.length}টি পাওয়া গেছে। ডেমো তালিকায় মিল পাওয়া বিষয়ের ট্যাগই দেওয়া হয়; আরও কীওয়ার্ড যোগ করলে বেশি পাবেন।`,`Only ${arr.length} could be made from your text. The demo only uses tags from topics it recognises; add more keywords for more suggestions.`)}}}
-  catch(e){if(tok!=S.tok)return;S.busy=false;S.err=AI.errMsg(e)}
+  const tok=++S.tok;S.busy=true;S.tags=[];S.gen=false;view();
+  try{const r=await TN_API.run('hashtags',{text:x,count:S.count,lang:S.lang,platform:S.platform,variant:S.variant});if(tok!=S.tok)return;S.busy=false;
+   const arr=(r.data.hashtags||[]).map(h=>'#'+HT.clean(h)).filter(h=>h.length>1);S.tags=arr;S.sel=new Set(arr);S.gen=arr.length>0;
+   if(!arr.length)S.err=t('কোনো হ্যাশট্যাগ পাওয়া যায়নি। বিষয়টি আরেকটু বিস্তারিত লিখুন।','No hashtags were returned. Describe the topic in a bit more detail.');
+   else S.msg=re?t('নতুন পরামর্শ তৈরি হয়েছে।','New suggestions generated.'):t('হ্যাশট্যাগ তৈরি হয়েছে।','Hashtags generated.')}
+  catch(e){if(tok!=S.tok)return;S.busy=false;S.code=e.code;S.err=AI.errMsg(e)}
   view();P2.live(S.err||S.msg)};
  const bind=()=>{const $=id=>document.getElementById(id);
   $('htin').oninput=e=>{S.text=e.target.value;cnt()};
   $('htplat').onchange=e=>{S.platform=e.target.value;if(!S.touched)S.count=HT.PLAT[S.platform].n;view()};
   $('htlang').onchange=e=>{S.lang=e.target.value};$('htn').onchange=e=>{S.count=+e.target.value;S.touched=true};
   $('htgo').onclick=()=>gen(false);$('htre').onclick=()=>gen(true);
-  $('htclr').onclick=()=>{S.tok++;Object.assign(S,{text:'',tags:[],sel:null,gen:false,err:'',msg:'',variant:0,key:'',info:null,busy:false,touched:false,count:HT.PLAT[S.platform].n});view();$('htin').focus()};
+  $('htclr').onclick=()=>{S.tok++;Object.assign(S,{text:'',tags:[],sel:null,gen:false,err:'',code:'',msg:'',variant:0,key:'',busy:false,touched:false,count:HT.PLAT[S.platform].n});view();$('htin').focus()};
   const ch=$('htchips');if(ch)ch.onclick=e=>{const b=e.target.closest('[data-hx]');if(!b)return;const h=S.tags[+b.dataset.hx];if(S.sel.has(h))S.sel.delete(h);else S.sel.add(h);b.setAttribute('aria-pressed',S.sel.has(h));selc();const c=$('htcopy');if(c)c.disabled=!S.sel.size};
   const all=$('htall');if(all){all.onclick=()=>{S.sel=new Set(S.tags);view()};$('htnone').onclick=()=>{S.sel=new Set();view()};
    $('htcopy').onclick=async()=>{const txt=S.tags.filter(h=>S.sel.has(h)).join(' ');const ok=await P2.copy(txt);const m=$('htmsg');m.textContent=ok?t('কপি হয়েছে।','Copied.'):t('কপি করা যায়নি।','Could not copy.');m.className='p2-msg'+(ok?'':' err');P2.live(m.textContent)}}};
- P2.mount('hashtags',()=>view(),()=>{S.tok++});
- AI.mode('hashtags').then(m=>{if(S.mode==null){S.mode=m;if(P2.cur&&P2.cur.route=='hashtags')AI.paint(S.mode,S.fell,note(),S.gen)}});
+ P2.mount('hashtags',view,()=>{S.tok++;S.busy=false});
 }
 /* ===== Background Remover (#bgremove): colour-based DEMO (canvas, in-browser, no upload) + API path via provider layer ===== */
 const BG={
@@ -2389,9 +2140,9 @@ Object.assign(SEO,{
  converter:['Image Format Converter — PNG, JPG, WebP | TachiNick','Convert images between PNG, JPG and WebP in your browser without uploading.'],
  sizeguide:['Social Media Size Guide & Canvas | TachiNick','Image sizes for Instagram, Facebook, YouTube, TikTok, LinkedIn and X, plus a canvas you can export at the exact size.'],
  qr:['QR Studio — QR Code Generator & Scanner | TachiNick','Create QR codes for links, text, phone, email, contacts, Wi-Fi and social profiles in your browser. Export PNG or SVG, and scan QR codes.']
- ,translator:['AI Translator — Bengali ⇄ English | TachiNick','Translate between Bengali and English. Demo mode uses a local phrase dictionary; a live API can be connected later.'],
- writer:['AI Writing Assistant — Bios, Captions, Posts | TachiNick','Generate bios, captions, descriptions and short posts in Bengali or English. Demo mode uses local templates.'],
- hashtags:['Hashtag Suggestions | TachiNick','Hashtag ideas from your topic using local keyword extraction and a curated dictionary. Not trend data.'],
+ ,translator:['AI Translator — Bengali, English and more | TachiNick','Context-aware AI translation between Bengali, English and other languages. Sign in to use it.'],
+ writer:['AI Writing Assistant — Captions, Posts, Product Copy | TachiNick','Write, rewrite, fix, expand and summarize text in Bengali, English or Banglish with AI. Sign in to use it.'],
+ hashtags:['AI Hashtag Generator | TachiNick','AI hashtag suggestions in Bengali, English or both for Facebook, Instagram, TikTok and YouTube. Not trend data.'],
  bgremove:['Background Remover — Colour-Based, In Your Browser | TachiNick','Remove a plain background colour and download a transparent PNG. Runs in your browser; your image is not uploaded in demo mode.']
 });
 
