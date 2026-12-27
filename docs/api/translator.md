@@ -7,7 +7,7 @@
 - **Endpoint:** `POST /api/ai/translate` (override per feature with `endpoint` in feature-config; default shown)
 - **Enable flag + secrets (backend env only):** `TN_TRANSLATOR_ENABLED=true`, `GEMINI_API_KEY`, `GEMINI_MODEL` (+ optional `GEMINI_BASE_URL`)
 - **Limits:** 5000 characters (counted by code point, so Bengali and emoji count fairly).
-- **Errors / rate limiting:** see the table in [README](README.md). Rate limit is per IP, per feature (`TN_RATE_LIMIT_MAX` / `TN_RATE_LIMIT_WINDOW_SEC`). Without a key the endpoint returns `503 not_configured` and the client stays in Demo Mode (no crash).
+- **Errors / rate limiting:** see the table in [README](README.md). Rate limit is per IP, per feature (`TN_RATE_LIMIT_MAX` / `TN_RATE_LIMIT_WINDOW_SEC`). Without a configured key the Worker answers 503 and the page shows an error.
 
 ## Request schema (`input`)
 ```json
@@ -19,8 +19,8 @@
 { "text": "translated text", "from": "en", "to": "bn" }
 ```
 
-## Demo Mode rules
-**Implemented** (`h_translator_engine.js`): Bengali ⇄ English only. Whole-sentence phrase lookup first; otherwise longest-match word lookup plus rules (subject–verb–object ↔ subject–object–verb order, `না`/not, postpositions ⇄ prepositions, digit conversion). `#tags`, `@mentions`, links and emoji pass through unchanged. Words not in the dictionary are left as-is and reported in a coverage panel. The UI states that vocabulary is limited and that this is not equivalent to a live AI API, and shows `DEMO`. The demo returns extra fields (`approach`, `coverage`) that the API response does not have; the UI hides the coverage panel when they are absent. If `from`/`to` is any language other than bn/en the demo answers `bad_request`.
+## No Demo Mode
+Live API only. A signed-out user is asked to sign in; API, quota and network errors are shown as errors. No local or demo result is ever substituted.
 
 ## Integration steps
 1. Deploy `functions/` and add the `/api/**` rewrite (README, step 2).
