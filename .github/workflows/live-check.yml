@@ -13,6 +13,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Worker smoke test
         run: bash tests/live/smoke.sh 2>&1 | tee smoke.log; exit ${PIPESTATUS[0]}
+      - name: Deployed Firestore rules probe
+        if: always()
+        run: bash tests/live/rules-probe.sh
       - name: Live site screenshots
         if: always()
         run: |
