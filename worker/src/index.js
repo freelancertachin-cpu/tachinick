@@ -163,12 +163,17 @@ export function cleanHashtags(list, count) {
 
 /* ---------- Gemini ---------- */
 async function gemini(env, spec, fetchFn) {
-  const body = { systemInstruction: { parts: [{ text: spec.sys }] }, contents: [{ role: 'user', parts: [{ text: spec.user }] }], generationConfig: { temperature: spec.temperature, maxOutputTokens: 8192 } };
+  const body = { systemInstruction: { parts: [{ text: spec.sys }] }, contents: [{ role: 'user', parts: [{ text: spec.user }] }], generationConfig: { maxOutputTokens: 8192 } };
   if (spec.json) body.generationConfig.responseMimeType = 'application/json';
   let r;
   try {
     r = await fetchFn('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(env.GEMINI_MODEL) + ':generateContent', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout(25000) });
   } catch (e) { throw new ApiError(504, 'upstream_timeout', 'The AI provider did not answer in time.'); }
+  if (!r.ok) {
+    /* status codes only: never the key, the prompt or the provider's free-text message */
+    let x; try { x = (await r.clone().json()).error; } catch { x = null; }
+    console.warn('gemini_error', r.status, String((x && x.status) || ''), String((x && x.details && x.details.find((d) => d.reason) || {}).reason || ''), env.GEMINI_MODEL);
+  }
   if (r.status === 429) throw new ApiError(429, 'rate_limited', 'The AI provider is rate limiting requests.', { retryAfter: Number(r.headers.get('retry-after')) || 30 });
   if (r.status === 401 || r.status === 403) throw new ApiError(503, 'not_configured', 'The AI provider rejected the server configuration.');
   if (!r.ok) throw new ApiError(502, 'bad_upstream', 'The AI provider returned an error.');
