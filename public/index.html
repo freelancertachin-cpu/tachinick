@@ -2323,7 +2323,9 @@ const AI={
 };
 /* ===== AI Translator (#translator): live API only, no local or demo output ===== */
 function translatorPage(){
- const t=P2.t,S={from:'auto',to:'en',inp:'',out:'',busy:false,err:'',code:'',msg:'',tok:0};
+ const t=P2.t,S={from:'auto',to:'en',want:'en',inp:'',out:'',busy:false,err:'',code:'',msg:'',tok:0,key:'',timer:0,hold:0,orig:null,pbusy:false,auto:true};
+ S.auto=jget('tn_trauto')!==false;
+ const POLISH=3000;
  const MAX=()=>TN_API.config.translator.maxInputChars;
  const LN={auto:t('স্বয়ংক্রিয় শনাক্ত','Detect language'),bn:t('বাংলা','Bengali'),en:t('ইংরেজি','English'),banglish:'Banglish',hi:'हिन्दी',ur:'اردو',ar:'العربية',es:'Español',fr:'Français',de:'Deutsch',it:'Italiano',pt:'Português',ru:'Русский',tr:'Türkçe',ms:'Bahasa Melayu',id:'Bahasa Indonesia',zh:'中文',ja:'日本語',ko:'한국어'};
  const view=()=>{
@@ -2333,34 +2335,52 @@ function translatorPage(){
  <div class="p2-two">
   <div class="p2-pane"><h2><label for="tri">${t('ইনপুট','Input')}</label></h2><textarea id="tri" class="p2-ta" dir="auto" maxlength="${MAX()}" spellcheck="false" placeholder="${tnE(t('এখানে লিখুন বা পেস্ট করুন…','Type or paste here…'))}">${tnE(S.inp)}</textarea><div class="p2-kv"><span id="trcnt"></span></div></div>
   <div class="p2-pane"><h2><label for="tro">${t('অনুবাদ','Translation')}</label></h2><textarea id="tro" class="p2-ta" dir="auto" readonly lang="${S.to=='banglish'?'bn-Latn':S.to}" placeholder="${tnE(t('অনুবাদ এখানে দেখা যাবে।','The translation will appear here.'))}">${tnE(S.out)}</textarea>
-   <div class="p2-row" style="margin-bottom:0"><button type="button" class="btn o p2b" id="trcopy"${S.out?'':' disabled'}>${t('কপি','Copy')}</button></div></div>
+   <div class="p2-row" style="margin-bottom:0"><button type="button" class="btn o p2b" id="trcopy"${S.out?'':' disabled'}>${t('কপি','Copy')}</button><button type="button" class="btn p2b" id="trpolish">✨ ${t('সুন্দর করে গুছিয়ে দিন','Polish the writing')}</button><button type="button" class="btn o p2b" id="trundo" hidden>${t('আগেরটা ফেরান','Undo polish')}</button></div></div>
  </div>
- <div class="p2-row"><button type="button" class="btn p2b" id="trgo"${S.busy?' disabled':''}>${S.busy?`<span class="p2-busy"><i></i>${t('অনুবাদ হচ্ছে…','Translating…')}</span>`:t('অনুবাদ করুন','Translate')}</button><button type="button" class="btn o p2b" id="trclr">${t('মুছুন','Clear')}</button></div>
- <p id="trmsg" class="p2-msg${S.err?' err':''}" role="status" aria-live="polite">${S.err||S.msg}</p>${AI.signin(S.code)}${AI.privacy()}`);
-  cnt();bind()};
+ <label class="p2-ck" for="trauto"><input id="trauto" type="checkbox"${S.auto?' checked':''}> ${t('টাইপ করলেই অনুবাদ (থামলে লেখা নিজে থেকে পাঠানো হয়)','Translate as I type (text is sent when you pause)')}</label>
+ <div class="p2-row"><button type="button" class="btn p2b" id="trgo"></button><button type="button" class="btn o p2b" id="trclr">${t('মুছুন','Clear')}</button></div>
+ <p id="trmsg" class="p2-msg" role="status" aria-live="polite"></p><div id="trsign"></div>${AI.privacy()}`);
+  cnt();bind();paint()};
+ /* updates everything except the input box, so typing is never interrupted */
+ const paint=()=>{const $=id=>document.getElementById(id),o=$('tro');if(!o||!$('trgo'))return;
+  o.value=S.out;o.lang=S.to=='banglish'?'bn-Latn':S.to;$('trt').value=S.to;
+  $('trgo').disabled=S.busy;$('trgo').innerHTML=S.busy?`<span class="p2-busy"><i></i>${t('অনুবাদ হচ্ছে…','Translating…')}</span>`:t('অনুবাদ করুন','Translate');
+  $('trcopy').disabled=!S.out;
+  const p=$('trpolish');p.disabled=!S.out.trim()||S.busy||S.pbusy||S.out.length>POLISH;p.innerHTML=S.pbusy?`<span class="p2-busy"><i></i>${t('গোছানো হচ্ছে…','Polishing…')}</span>`:'✨ '+t('সুন্দর করে গুছিয়ে দিন','Polish the writing');
+  $('trundo').hidden=S.orig===null;
+  const m=$('trmsg');m.textContent=S.err||S.msg;m.className='p2-msg'+(S.err?' err':'');$('trsign').innerHTML=AI.signin(S.code)};
  const cnt=()=>{const e=document.getElementById('trcnt');if(e)e.textContent=AI.count(S.inp)+' / '+MAX()};
- const reset=()=>{S.tok++;Object.assign(S,{out:'',err:'',code:'',msg:'',busy:false})};
- const run=async()=>{if(S.busy)return;S.err=S.msg=S.code='';const x=S.inp.trim();
-  if(!x){S.err=t('আগে কিছু লিখুন।','Enter some text first.');view();document.getElementById('tri').focus();return}
-  if(S.inp.length>MAX()){S.err=t(`লেখা ${MAX()} অক্ষরের বেশি।`,`The text is longer than ${MAX()} characters.`);view();return}
-  if(S.from==S.to){S.err=t('দুটি আলাদা ভাষা বেছে নিন।','Choose two different languages.');view();return}
+ const reset=()=>{clearTimeout(S.timer);S.tok++;Object.assign(S,{out:'',err:'',code:'',msg:'',busy:false,pbusy:false,orig:null,key:''})};
+ const later=(ms=1000)=>{clearTimeout(S.timer);if(!S.auto||S.inp.trim().length<2)return;S.timer=setTimeout(()=>run(true),Math.max(ms,S.hold-Date.now()))};
+ const polish=async()=>{if(S.pbusy||S.busy||!S.out.trim()||S.out.length>POLISH)return;const src=S.out,tok=S.tok;S.pbusy=true;S.err=S.msg=S.code='';paint();
+  try{const r=await TN_API.run('writer',{text:src,mode:'rewrite',lang:'auto',tone:'professional',emoji:false});if(tok!=S.tok)return;S.pbusy=false;const o=String(r.data.text||'').trim();if(o){S.orig=src;S.out=o;S.msg=t('লেখাটি গুছিয়ে দেওয়া হয়েছে। অর্থ ঠিক আছে কিনা মিলিয়ে নিন।','Polished. Check that the meaning is unchanged.')}else S.err=t('কোনো লেখা পাওয়া যায়নি।','No text was returned.')}
+  catch(e){if(tok!=S.tok)return;S.pbusy=false;S.code=e.code;S.err=AI.errMsg(e)}
+  paint();P2.live(S.err||S.msg)};
+ const run=async(auto)=>{clearTimeout(S.timer);S.to=S.want;/* a Bengali/English flip applies to one request only */const x=S.inp.trim();if(auto&&!document.getElementById('tri'))return;
+  if(S.busy&&(!auto||S.from+'|'+S.want+'|'+x==S.key))return;if(auto&&S.from+'|'+S.want+'|'+x==S.key)return;S.err=S.msg=S.code='';
+  if(!x){S.err=t('আগে কিছু লিখুন।','Enter some text first.');paint();document.getElementById('tri').focus();return}
+  if(S.inp.length>MAX()){S.err=t(`লেখা ${MAX()} অক্ষরের বেশি।`,`The text is longer than ${MAX()} characters.`);paint();return}
+  if(S.from==S.to){S.err=t('দুটি আলাদা ভাষা বেছে নিন।','Choose two different languages.');paint();return}
   /* auto-detect: text that is already in the target language would come back unchanged, so flip the Bengali/English direction */
   let flip='';if(S.from=='auto'){const bn=(x.match(/[\u0980-\u09FF]/g)||[]).length,la=(x.match(/[A-Za-z]/g)||[]).length,en=(x.match(/\b(the|is|are|am|was|you|i|we|to|and|of|a|an|in|it|my|your|this|that|have|how|what)\b/gi)||[]).length;
    if(S.to=='bn'&&bn>la){S.to='en';flip=t('লেখাটি বাংলা, তাই ইংরেজিতে অনুবাদ করা হলো। ','The text is Bengali, so it was translated into English. ')}else if(S.to=='en'&&!bn&&en>=2){S.to='bn';flip=t('লেখাটি ইংরেজি, তাই বাংলায় অনুবাদ করা হলো। ','The text is English, so it was translated into Bengali. ')}}
-  const tok=++S.tok;S.busy=true;S.out='';view();
+  S.key=S.from+'|'+S.want+'|'+x;const tok=++S.tok;S.busy=true;S.pbusy=false;S.orig=null;if(!auto)S.out='';paint();
   try{const r=await TN_API.run('translator',{text:x,from:S.from,to:S.to});if(tok!=S.tok)return;S.busy=false;S.out=String(r.data.text||'');if(S.out.trim())S.msg=flip+t('অনুবাদ হয়েছে।','Translated.');else S.err=t('কোনো অনুবাদ পাওয়া যায়নি।','No translation was returned.')}
-  catch(e){if(tok!=S.tok)return;S.busy=false;S.code=e.code;S.err=AI.errMsg(e)}
-  view();P2.live(S.err||S.msg)};
+  catch(e){if(tok!=S.tok)return;S.busy=false;S.out='';S.code=e.code;S.err=AI.errMsg(e);if(e.code=='rate_limited')S.hold=Date.now()+(e.retryAfter||30)*1000}
+  paint();P2.live(S.err||S.msg)};
  const bind=()=>{const $=id=>document.getElementById(id);
-  $('tri').oninput=e=>{S.inp=e.target.value;cnt()};
+  $('tri').oninput=e=>{S.inp=e.target.value;cnt();if(!S.inp.trim()){reset();paint()}else later()};
   $('tri').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=='Enter'){e.preventDefault();run()}};
-  $('trf').onchange=e=>{S.from=e.target.value;reset();view()};
-  $('trt').onchange=e=>{S.to=e.target.value;reset();view()};
-  $('trswap').onclick=()=>{if(S.from=='auto')return;const o=S.out;[S.from,S.to]=[S.to,S.from];if(o)S.inp=o;reset();view()};
-  $('trgo').onclick=run;
+  $('trauto').onchange=e=>{S.auto=e.target.checked;jset('tn_trauto',S.auto);if(S.auto)later(0);else clearTimeout(S.timer)};
+  $('trpolish').onclick=polish;
+  $('trundo').onclick=()=>{if(S.orig===null)return;S.out=S.orig;S.orig=null;S.err='';S.msg=t('আগের অনুবাদ ফেরানো হয়েছে।','Restored the translation.');paint()};
+  $('trf').onchange=e=>{S.from=e.target.value;reset();view();later(0)};
+  $('trt').onchange=e=>{S.to=S.want=e.target.value;reset();view();later(0)};
+  $('trswap').onclick=()=>{if(S.from=='auto')return;const o=S.out;[S.from,S.to]=[S.to,S.from];S.want=S.to;if(o)S.inp=o;reset();view();later(0)};
+  $('trgo').onclick=()=>run();
   $('trclr').onclick=()=>{S.inp='';reset();view();$('tri').focus()};
   $('trcopy').onclick=async()=>{const ok=await P2.copy(S.out);const m=$('trmsg');m.textContent=ok?t('কপি হয়েছে।','Copied.'):t('কপি করা যায়নি। লেখাটি সিলেক্ট করে কপি করুন।','Could not copy. Select the text and copy it manually.');m.className='p2-msg'+(ok?'':' err');P2.live(m.textContent)}};
- P2.mount('translator',view,()=>{S.tok++;S.busy=false});
+ P2.mount('translator',view,()=>{clearTimeout(S.timer);S.tok++;S.busy=false;S.pbusy=false});
 }
 /* ===== AI Writing Assistant (#writer): live API only, no templates ===== */
 function writerPage(){
