@@ -5,7 +5,7 @@
    RENDER_API_URL: leave '' to keep using the Cloudflare Worker. After the Render service is deployed and verified, put its
    real https address here, without a path (it looks like https://YOUR-SERVICE.onrender.com). */
 (()=>{
-const RENDER_API_URL='';
+const RENDER_API_URL='https://tachinick-api.onrender.com';
 const WORKER_API_URL='https://tachinick-api.begumsohida446.workers.dev';
 /* a free Render service sleeps when idle and needs about a minute to wake, so wait longer for it */
 const wait=RENDER_API_URL?{timeoutMs:90000}:{};
