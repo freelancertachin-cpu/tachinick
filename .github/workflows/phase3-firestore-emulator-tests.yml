@@ -34,9 +34,11 @@ jobs:
       - name: Worker unit tests (no network, no secrets)
         working-directory: worker
         run: node --test test/worker.test.mjs
+      - name: Node (Render) server tests over real HTTP, mocked providers
+        run: node --test server/test/server.test.mjs
       - name: No provider keys in Worker source, feature config or tests
         run: |
-          if grep -nE "AIza[0-9A-Za-z_-]{30,}|sk-[A-Za-z0-9]{20,}|BEGIN PRIVATE KEY" worker/src/index.js public/feature-config.js; then echo "key-like string found"; exit 1; fi
+          if grep -nE "AIza[0-9A-Za-z_-]{30,}|sk-[A-Za-z0-9]{20,}|BEGIN PRIVATE KEY" worker/src/index.js server/index.mjs render.yaml public/feature-config.js; then echo "key-like string found"; exit 1; fi
           echo "no key-like strings"
 
   browser-e2e:
