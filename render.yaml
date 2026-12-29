@@ -1,0 +1,23 @@
+# Render Blueprint for the TachiNick API. Secrets are entered in the Render dashboard, never committed.
+services:
+  - type: web
+    name: tachinick-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: FIREBASE_PROJECT_ID
+        value: tachinick-880ab
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CLEARBACKDROP_API_KEY
+        sync: false

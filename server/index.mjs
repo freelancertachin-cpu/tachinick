@@ -1,0 +1,78 @@
+// TachiNick API on Node.js (Render Web Service).
+// All routes, Firebase ID-token checks, validation, CORS, prompts and provider calls live in ../worker/src/index.js,
+// which uses only web-standard APIs. This file only adapts Node's HTTP server to it, so there is one copy of the logic.
+import http from 'node:http';
+import { pathToFileURL } from 'node:url';
+import { handle } from '../worker/src/index.js';
+
+const MAX_IMAGE_BODY = 12_000_000; // bytes; same cap the handler applies to background removal
+const MAX_TEXT_BODY = 160_000;     // 40 000 characters of UTF-8 at most
+const SECURITY = { 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' };
+
+/* Only these variables reach the handler. The Cloudflare rate-limit binding does not exist here, so the handler's own
+   in-memory limiter is used (20 requests / 60 s per user and feature). It is per instance and resets on restart. */
+export const readEnv = (src) => ({
+  GEMINI_API_KEY: src.GEMINI_API_KEY, GEMINI_MODEL: src.GEMINI_MODEL, FIREBASE_PROJECT_ID: src.FIREBASE_PROJECT_ID,
+  CLEARBACKDROP_API_KEY: src.CLEARBACKDROP_API_KEY, ALLOW_MEMORY_RATE_LIMIT: '1'
+});
+
+const reply = (res, status, body, headers) => {
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', ...SECURITY, ...headers });
+  res.end(JSON.stringify(body));
+};
+
+/* Request body as a web stream that is read only when the handler asks for it (after the sign-in check), with a hard cap. */
+function limitedBody(req, cap, state) {
+  let it, size = 0;
+  return new ReadableStream({
+    async pull(c) {
+      it ||= req.iterator({ destroyOnReturn: false });
+      const { value, done } = await it.next();
+      if (done) return c.close();
+      size += value.length;
+      if (size > cap) { state.tooLarge = true; return c.error(new Error('too_large')); }
+      c.enqueue(new Uint8Array(value));
+    }
+  }, { highWaterMark: 0 });
+}
+
+export function createServer(env, fetchFn = fetch) {
+  const server = http.createServer(async (req, res) => {
+    try {
+      const url = new URL('http://internal' + req.url);
+      if (url.pathname === '/health' && (req.method === 'GET' || req.method === 'HEAD')) return reply(res, 200, { ok: true });
+      const headers = new Headers();
+      for (const [k, v] of Object.entries(req.headers)) headers.set(k, Array.isArray(v) ? v.join(', ') : v);
+      const state = { tooLarge: false };
+      const hasBody = req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS';
+      const cap = url.pathname === '/api/image/remove-background' ? MAX_IMAGE_BODY : MAX_TEXT_BODY;
+      const request = new Request(url, { method: req.method, headers, ...(hasBody ? { body: limitedBody(req, cap, state), duplex: 'half' } : {}) });
+      const out = await handle(request, env, fetchFn);
+      const h = Object.fromEntries(out.headers);
+      const body = Buffer.from(await out.arrayBuffer());
+      /* A body we did not finish reading (rejected early) must not be reused on this connection. */
+      if (hasBody && !req.complete) h.connection = 'close';
+      if (state.tooLarge) {
+        delete h['content-length'];
+        res.writeHead(413, h);
+        return res.end(JSON.stringify({ ok: false, error: { code: 'too_large', message: 'Request too large.' } }));
+      }
+      res.writeHead(out.status, h);
+      res.end(body);
+    } catch (e) {
+      console.error('request_failed', e && e.name); // never log bodies, headers or keys
+      if (!res.headersSent) reply(res, 500, { ok: false, error: { code: 'internal_error', message: 'Unexpected error.' } });
+      else res.end();
+    }
+  });
+  server.requestTimeout = 90_000;
+  return server;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const env = readEnv(process.env);
+  for (const k of ['GEMINI_API_KEY', 'GEMINI_MODEL', 'FIREBASE_PROJECT_ID', 'CLEARBACKDROP_API_KEY']) if (!env[k]) console.warn('missing environment variable:', k);
+  const port = Number(process.env.PORT) || 10000;
+  const server = createServer(env).listen(port, '0.0.0.0', () => console.log('TachiNick API listening on port', port));
+  for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { server.close(() => process.exit(0)); server.closeIdleConnections(); setTimeout(() => process.exit(0), 25_000).unref(); });
+}

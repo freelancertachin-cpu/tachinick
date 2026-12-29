@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Unauthenticated smoke test of the deployed Worker. Sends no credentials and uses no provider quota. Run after each Worker deploy.
-B=https://tachinick-api.begumsohida446.workers.dev; O=https://tachinick-880ab.web.app; p=0; f=0
+# Unauthenticated smoke test of the deployed API (Worker by default; for Render: API_BASE=https://... RATE_MODE=instance-only). Sends no credentials and uses no provider quota. Run after each Worker deploy.
+B=${API_BASE:-https://tachinick-api.begumsohida446.workers.dev}; RL=${RATE_MODE:-binding}; O=https://tachinick-880ab.web.app; p=0; f=0
 chk(){ if [ "$2" = "$3" ]; then p=$((p+1)); echo "PASS $1 ($3)"; else f=$((f+1)); echo "FAIL $1: expected $2 got $3"; fi; }
 code(){ curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$@"; }
 S=$(curl -s --max-time 30 $B/api/status); echo "$S"
-chk "rate limiting uses the binding" binding "$(echo "$S" | jq -r .rateLimiting)"
+chk "rate limiting mode" "$RL" "$(echo "$S" | jq -r .rateLimiting)"
 for k in translator writer hashtags application bgremove; do chk "feature $k configured" true "$(echo "$S" | jq -r .features.$k)"; done
 for r in ai/translate ai/write ai/hashtags ai/application image/remove-background; do
   chk "$r no token" 401 "$(code -X POST -H "Origin: $O" -H 'content-type: application/json' -d '{}' $B/api/$r)"

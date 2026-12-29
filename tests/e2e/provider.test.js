@@ -41,7 +41,7 @@ let calls0=0;
  ok('client HTML has no provider URLs, key names with values, or key headers',noSecret(html));
  const pubCode=pub.replace(/\/\*[\s\S]*?\*\//g,'');
  ok('feature-config.js has no secrets (comments stripped, code only)',noSecret(pub)&&!/apiKey|api_key|secret|token|AIza|Bearer/i.test(pubCode),pubCode);
- ok('feature-config.js: no demo/auto modes, and the Worker https base URL',!/mode:|demo:/.test(pubCode)&&/apiBase:'https:\/\/tachinick-api\.begumsohida446\.workers\.dev'/.test(pub));
+ ok('feature-config.js: no demo/auto modes, and the Worker https base URL',!/mode:|demo:/.test(pubCode)&&/WORKER_API_URL='https:\/\/tachinick-api\.begumsohida446\.workers\.dev'/.test(pub)&&/RENDER_API_URL=('';|'https:\/\/[a-z0-9-]+\.onrender\.com';)/.test(pub)&&/apiBase:RENDER_API_URL\|\|WORKER_API_URL/.test(pub));
  ok('client HTML has no demo provider or demo fallback left',!/demoProvider|TN_DEMO|fallbackToDemo/.test(html));
  // 7. Firebase ID token handling (Authorization: Bearer <token>)
  let hdr,cred;s=await session({'/api/image/remove-background':async r=>{hdr=r.request().headers();return J(200,{ok:true,data:{text:'x'},provider:'gemini'})(r)}});
