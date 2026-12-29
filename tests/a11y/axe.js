@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'), path = require('path');
 const URL_ = 'file://' + path.resolve(__dirname, '../../public/index.html');
 const AXE = require.resolve('axe-core/axe.min.js');
-const ROUTES = ['', 'tools', 'cat-create', 'cat-text', 'cat-image', 'cat-social', 'cat-brand', 'cat-utility', 'cat-workspace', 'cat-account', 'fancy', 'gaming', 'nick', 'symbols', 'bio', 'social', 'bgremove', 'translator', 'writer', 'hashtags', 'login', 'developer', 'projects', 'mission', 'contact', 'help', 'privacy', 'terms', 'studio', 'idcard', 'linkinbio', 'visitcard', 'brandkit', 'qr', 'textkit', 'compressor', 'converter', 'sizeguide', 'fav', 'history', 'connect'];
+const ROUTES = ['', 'tools', 'cat-create', 'cat-text', 'cat-image', 'cat-social', 'cat-brand', 'cat-utility', 'cat-workspace', 'cat-account', 'fancy', 'gaming', 'nick', 'symbols', 'bio', 'social', 'bgremove', 'translator', 'writer', 'hashtags', 'login', 'developer', 'projects', 'mission', 'contact', 'help', 'privacy', 'terms', 'studio', 'idcard', 'linkinbio', 'visitcard', 'brandkit', 'qr', 'textkit', 'compressor', 'converter', 'sizeguide', 'fav', 'history', 'connect', 'scamcheck', 'application', 'pdf', 'jobsizer', 'checklist', 'palette', 'fonts', 'backup'];
 (async () => {
   const b = await chromium.launch(), found = new Map(); let pages = 0;
   for (const lang of ['bn', 'en']) for (const theme of ['light', 'dark']) for (const width of [360, 1280]) {

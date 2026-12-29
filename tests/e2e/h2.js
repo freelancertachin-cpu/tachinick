@@ -1,7 +1,7 @@
 // Extra helpers for the four demo/API tools' tests.
 const {open}=require('./h');
 const ORIGIN='https://tn.test';
-const ROUTES={translator:'/api/ai/translate',writer:'/api/ai/write',hashtags:'/api/ai/hashtags',bgremove:'/api/image/remove-background'};
+const ROUTES={translator:'/api/ai/translate',writer:'/api/ai/write',hashtags:'/api/ai/hashtags',bgremove:'/api/image/remove-background',application:'/api/ai/application'};
 /* session with feature config forced (wins over feature-config.js) and routed fake backend; counts non-file network requests */
 async function session(feature,mode,routes,viewport){
  const s=await open(viewport?{ctx:{viewport}}:{});const pg=s.pg;s.net=[];
