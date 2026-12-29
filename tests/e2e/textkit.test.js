@@ -66,6 +66,12 @@ await pg.fill('#tkt','');await pg.click('[data-op=upper]');ok('empty-input messa
 await pg.evaluate(()=>{const t=document.querySelector('#tkt');t.value='লেখা '.repeat(100000);t.dispatchEvent(new Event('input'))});await pg.waitForTimeout(600);ok('UI survives 500k-char paste',(await pg.innerText('#tkst')).length>10);
 // responsive
 for(const w of [320,390,768]){await pg.setViewportSize({width:w,height:800});await pg.waitForTimeout(100);ok('no horizontal overflow at '+w,!(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth)))}
+// every local operation button, one at a time
+const sample='  b Line  \nApple pie. Ok\n\n\n\napple pie. ok\nb Line';
+for(const op of ['upper','lower','title','sentence','spaces','trim','clean','dedupe','az','za']){await pg.fill('#tkt',sample);const want=await pg.evaluate(([op,s])=>op=='dedupe'?TK.dedupe(s,false,true):op=='az'||op=='za'?TK.sort(s,op):TK.ops[op](s),[op,sample]);await pg.click(`[data-op="${op}"]`);ok('button '+op+' applies its operation',want!==sample&&(await pg.inputValue('#tkt'))==want,await pg.inputValue('#tkt'))}
+for(const v of ['join','collapse','noblank','double','sentences']){await pg.fill('#tkt',sample);const want=await pg.evaluate(([v,s])=>TK.breaks(s,v),[v,sample]);await pg.selectOption('#tkbk',v);await pg.click('[data-op="brk"]');ok('line break option '+v,(await pg.inputValue('#tkt'))==want)}
+await pg.fill('#tkt','x\ny');await pg.fill('#tkpre','- ');await pg.fill('#tksuf',';');await pg.click('[data-op="affix"]');ok('prefix/suffix button',(await pg.inputValue('#tkt'))=='- x;\n- y;');
+await pg.click('#tksel');ok('select all',await pg.evaluate(()=>{const t=document.querySelector('#tkt');return t.selectionStart==0&&t.selectionEnd==t.value.length}));
 // privacy: no network
 const reqs=[];pg.on('request',r=>{if(!r.url().startsWith('file:')&&!r.url().startsWith('data:'))reqs.push(r.url())});await pg.fill('#tkt','secret text');await pg.click('[data-op=upper]');ok('no network requests while processing',reqs.filter(u=>!/fonts\.g|gstatic|gstatic/.test(u)).length==0,reqs);
 await b.close();done(errs)})();

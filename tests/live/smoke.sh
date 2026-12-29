@@ -5,8 +5,8 @@ chk(){ if [ "$2" = "$3" ]; then p=$((p+1)); echo "PASS $1 ($3)"; else f=$((f+1))
 code(){ curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$@"; }
 S=$(curl -s --max-time 30 $B/api/status); echo "$S"
 chk "rate limiting uses the binding" binding "$(echo "$S" | jq -r .rateLimiting)"
-for k in translator writer hashtags bgremove; do chk "feature $k configured" true "$(echo "$S" | jq -r .features.$k)"; done
-for r in ai/translate ai/write ai/hashtags image/remove-background; do
+for k in translator writer hashtags application bgremove; do chk "feature $k configured" true "$(echo "$S" | jq -r .features.$k)"; done
+for r in ai/translate ai/write ai/hashtags ai/application image/remove-background; do
   chk "$r no token" 401 "$(code -X POST -H "Origin: $O" -H 'content-type: application/json' -d '{}' $B/api/$r)"
   chk "$r forged token" 401 "$(code -X POST -H "Origin: $O" -H 'content-type: application/json' -H 'authorization: Bearer a.b.c' -d '{}' $B/api/$r)"
 done

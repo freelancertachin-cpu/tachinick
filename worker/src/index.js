@@ -5,9 +5,9 @@
 export const VERSION = 'v1';
 const ORIGINS = new Set(['https://tachinick-880ab.web.app', 'https://tachinick-880ab.firebaseapp.com', 'http://localhost:3000', 'http://localhost:5000', 'http://127.0.0.1:5500', 'http://127.0.0.1:5000']);
 const JWK_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
-const LIM = { translator: 5000, writer: 3000, hashtags: 1500, bgremoveBytes: 8000000, jsonText: 40000, jsonImage: 12000000 };
+const LIM = { translator: 5000, writer: 3000, application: 3000, applicationRef: 5000, hashtags: 1500, bgremoveBytes: 8000000, jsonText: 40000, jsonImage: 12000000 };
 const ROUTES = {
-  '/api/ai/translate': 'translator', '/api/ai/write': 'writer', '/api/ai/hashtags': 'hashtags', '/api/image/remove-background': 'bgremove'
+  '/api/ai/translate': 'translator', '/api/ai/write': 'writer', '/api/ai/hashtags': 'hashtags', '/api/ai/application': 'application', '/api/image/remove-background': 'bgremove'
 };
 const LANGS = {
   bn: 'Bengali (Bangla)', en: 'English', banglish: 'Banglish (Bengali written in Latin letters)', hi: 'Hindi', ur: 'Urdu', ar: 'Arabic', es: 'Spanish', fr: 'French', de: 'German',
@@ -122,6 +122,22 @@ export function buildWrite(i) {
   const extras = [name ? `Name/brand: ${name}.` : '', kw ? `Include these keywords naturally: ${kw}.` : '', keepTone ? '' : `Tone: ${tone}.`, `Output language: ${lang}.`, keepTone ? '' : emoji, variant ? `This is variation #${variant}: make it clearly different from earlier versions.` : ''].filter(Boolean).join(' ');
   return { sys: SYS, user: `${task} ${extras}\n<data>\n${text}\n</data>`, temperature: mode === 'grammar' ? 0.1 : mode === 'shorten' || mode === 'summarize' ? 0.3 : 0.8 };
 }
+export function buildApplication(i) {
+  const text = clean(i.text, LIM.application).trim();
+  if (!text) throw new ApiError(400, 'invalid_input', 'text is required');
+  const ref = clean(i.reference, LIM.applicationRef).trim();
+  const lang = i.lang === 'bn' ? 'Bengali (Bangla) script' : i.lang === 'en' ? 'English' : 'the language the applicant mainly used (Bengali typed in Latin letters counts as Bengali)';
+  const date = clean(i.date, 20).trim(), variant = Math.max(0, Math.min(20, Number(i.variant) || 0));
+  const user = `Write one formal application letter in ${lang}. <data> holds the applicant's request and facts${ref ? ', followed by a draft to use as a reference for format; improve on it freely but keep its facts' : ''}.
+Use the usual Bangladeshi layout: date; recipient block (Bengali: বরাবর, designation, organisation, address); subject (বিষয়); salutation (জনাব/মহোদয় or Dear Sir/Madam); a clear, courteous, grammatically correct body; a closing request; sign-off (বিনীত নিবেদক or Sincerely) with the applicant's name.
+Use only the facts given. Never invent names, dates, numbers, addresses, illnesses, qualifications, experience or events. Where a needed detail is missing, write a short placeholder in square brackets in the document language, for example [তারিখ] or [your name].
+For a police General Diary stay neutral: no accusations or legal conclusions, and keep the applicant's uncertainty. Do not say the application has been submitted.
+Output only the letter as plain text, without markdown, notes or explanations.${date ? ` Today's date is ${date}; use it as the application date.` : ''}${variant ? ` This is variation #${variant}: word it differently from earlier versions.` : ''}
+<data>
+${text}${ref ? `\n--- reference draft ---\n${ref}` : ''}
+</data>`;
+  return { sys: SYS, user, temperature: 0.4 };
+}
 export function buildHashtags(i) {
   const text = clean(i.text, LIM.hashtags).trim();
   if (!text) throw new ApiError(400, 'invalid_input', 'text is required');
@@ -170,6 +186,7 @@ async function gemini(env, spec, fetchFn) {
 async function runAi(feature, input, env, fetchFn) {
   if (feature === 'translator') { const t = await gemini(env, buildTranslate(input), fetchFn); if (t.length > 20000) throw new ApiError(502, 'bad_upstream', 'Output too long.'); return { text: t }; }
   if (feature === 'writer') { const t = await gemini(env, buildWrite(input), fetchFn); if (t.length > 20000) throw new ApiError(502, 'bad_upstream', 'Output too long.'); return { text: t }; }
+  if (feature === 'application') { const t = await gemini(env, buildApplication(input), fetchFn); if (t.length > 20000) throw new ApiError(502, 'bad_upstream', 'Output too long.'); return { text: t }; }
   const spec = buildHashtags(input), raw = await gemini(env, spec, fetchFn);
   let parsed; try { parsed = JSON.parse(raw); } catch { const m = raw.match(/\{[\s\S]*\}/); try { parsed = m && JSON.parse(m[0]); } catch { parsed = null; } }
   const tags = cleanHashtags(parsed && parsed.hashtags, spec.count);
@@ -216,7 +233,7 @@ export async function removeBackground(input, env, fetchFn) {
 export const featureFlags = (env) => {
   const base = !!env.FIREBASE_PROJECT_ID && rateMode(env) !== 'unavailable';
   const ai = base && !!(env.GEMINI_API_KEY && env.GEMINI_MODEL);
-  return { translator: ai, writer: ai, hashtags: ai, bgremove: base && !!env.CLEARBACKDROP_API_KEY };
+  return { translator: ai, writer: ai, hashtags: ai, application: ai, bgremove: base && !!env.CLEARBACKDROP_API_KEY };
 };
 export async function handle(req, env, fetchFn = fetch) {
   const u = new URL(req.url), origin = req.headers.get('origin') || '', rid = requestId();
