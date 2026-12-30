@@ -284,7 +284,7 @@ body.p3-pub #lbpublic .lb-page{min-height:100vh;box-sizing:border-box}
 .tr-two{gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}.tr-two>.p2-pane{border:0;border-radius:0;display:flex;flex-direction:column}.tr-two>.p2-pane+.p2-pane{border-left:1px solid var(--line);background:var(--soft)}
 .tr-two .p2-ta{border:0;background:none;padding:6px 2px;resize:none;flex:1}.tr-two .p2-ta:focus-visible{outline:2px solid var(--brand)}.tr-two .p2-ta.stale{opacity:.45}
 .tr-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:8px}.tr-act{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--brand);font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 8px;cursor:pointer;border-radius:8px}.tr-act:hover{background:var(--soft)}.tr-act:disabled{opacity:.4;cursor:default}.tr-count{margin-left:auto;font-size:13px;color:var(--mut)}
-.tr-act[hidden],.tr-bar[hidden]{display:none}
+.tr-act[hidden],.tr-bar[hidden],#trgo[hidden]{display:none}
 .tr-load{margin:0;font-size:13px;font-weight:600;color:var(--brand)}
 .tr-drop{display:block;border:1px dashed var(--line);border-radius:14px;padding:26px 14px;text-align:center;cursor:pointer;background:var(--card)}.tr-drop input{display:block;margin:12px auto 0;max-width:100%}
 .tr-views{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.tr-views figure{margin:0;min-width:0}.tr-views figcaption{font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px}.tr-views canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;cursor:zoom-in;background:#fff}
@@ -1943,12 +1943,21 @@ class TnApiError extends Error{constructor(code,msg,status,retryAfter){super(msg
 const TN_LOCAL={};
 const apiProvider={name:'api',live:true,async run(f,input,opts){const cfg=TN_FEATURES[f];if(!cfg)throw new TnApiError('unknown_feature',f);const ctl=new AbortController();let timedOut=false;const to=setTimeout(()=>{timedOut=true;ctl.abort()},cfg.timeoutMs);if(opts&&opts.signal){if(opts.signal.aborted)ctl.abort();else opts.signal.addEventListener('abort',()=>ctl.abort(),{once:true})}
  const tok=await tnAuth.token();if(!tok){clearTimeout(to);throw new TnApiError('auth_required','Sign in required')}
- let r;try{r=await fetch(tnUrl(cfg.endpoint),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({feature:f,input}),signal:ctl.signal,credentials:'omit'})}catch(e){clearTimeout(to);if(opts&&opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');throw new TnApiError(timedOut?'timeout':'unavailable',String(e&&e.message||e))}
+ let r;try{r=await fetch(tnUrl(cfg.endpoint),{method:'POST',headers:{'Content-Type':'application/json',Accept:opts&&opts.onDelta?'text/event-stream, application/json':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({feature:f,input}),signal:ctl.signal,credentials:'omit'})}catch(e){clearTimeout(to);if(opts&&opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');throw new TnApiError(timedOut?'timeout':'unavailable',String(e&&e.message||e))}
+ if(r.ok&&opts&&opts.onDelta&&/^text\/event-stream/.test(r.headers.get('Content-Type')||'')){try{return await tnStream(r,opts.onDelta)}catch(e){if(opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');if(e instanceof TnApiError)throw e;throw new TnApiError(timedOut?'timeout':'unavailable',String(e&&e.message||e))}finally{clearTimeout(to)}}
  clearTimeout(to);const ra=+r.headers.get('Retry-After')||0;let j=null;try{j=await r.json()}catch(e){}
  const sc=j&&j.error&&j.error.code,fail=(c,m,st)=>Object.assign(new TnApiError(c,m,st),{server:sc});
  if(r.status==429)throw new TnApiError('rate_limited','Too many requests',429,ra);if(r.status==400||r.status==413||r.status==415||r.status==422)throw new TnApiError('bad_request',(j&&j.error&&j.error.message)||'Bad request',r.status);if(r.status==401)throw new TnApiError('auth_required','Sign in required',401);if(r.status==403)throw new TnApiError('forbidden','Not allowed',r.status);
  if(r.status==404||r.status==405||r.status==501||r.status==503)throw fail('unavailable','Service unavailable',r.status);if(!r.ok)throw fail('unavailable','Server error',r.status);
  if(!j||j.ok!==true||typeof j.data!=='object'||j.data===null)throw new TnApiError('bad_response','Unexpected response shape',r.status);return{data:j.data,provider:String(j.provider||'api'),live:true}}};
+/* reads the translation event stream; a server without streaming answers with ordinary JSON and never gets here */
+async function tnStream(r,onDelta){const rd=r.body.getReader(),dec=new TextDecoder();let buf='',full='';
+ for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const parts=buf.split('\n\n');buf=parts.pop();
+  for(const p of parts){if(!p.startsWith('data:'))continue;const m=JSON.parse(p.slice(5));
+   if(m.error){const c=m.error.code;throw Object.assign(new TnApiError(c=='blocked'?'bad_request':'unavailable',m.error.message),{server:c})}
+   if(m.delta){full+=m.delta;onDelta(full)}
+   if(m.done)return{data:{text:m.text},provider:'gemini',live:true}}}
+ throw new TnApiError('unavailable','The translation stream ended early.')}
 async function tnRun(f,input,opts){if(TN_FEATURES[f])return Object.assign(await apiProvider.run(f,input,opts),{mode:'api'});
  const fn=TN_LOCAL[f];if(!fn)throw new TnApiError('unknown_feature',f);return{data:await fn(input),provider:'local',live:false,mode:'local'}}
 window.TN_API={auth:tnAuth,run:tnRun,register:(f,fn)=>{TN_LOCAL[f]=fn},config:TN_FEATURES,Error:TnApiError};
@@ -2486,17 +2495,19 @@ function translatorPage(){
  /* updates everything except the input box, so typing is never interrupted */
  const paint=()=>{const $=id=>document.getElementById(id),o=$('tro');if(!o||!$('trgo'))return;
   o.value=S.out;o.lang=S.to=='banglish'?'bn-Latn':S.to;$('trt').value=S.to;
-  $('trgo').disabled=S.busy;$('trgo').innerHTML=S.busy?`<span class="p2-busy"><i></i>${t('অনুবাদ হচ্ছে…','Translating…')}</span>`:t('অনুবাদ করুন','Translate');
+  /* translation is automatic; the button only appears to retry after a problem, or when the reader turned automatic off */
+  $('trgo').hidden=S.auto&&!S.err;$('trgo').disabled=S.busy;$('trgo').innerHTML=S.busy?`<span class="p2-busy"><i></i>${t('অনুবাদ হচ্ছে…','Translating…')}</span>`:S.auto?t('আবার চেষ্টা করুন','Try again'):t('অনুবাদ করুন','Translate');
   $('trcopy').disabled=!S.out;
   const p=$('trpolish');p.disabled=!S.out.trim()||S.busy||S.pbusy||S.out.length>POLISH;p.innerHTML=S.pbusy?`<span class="p2-busy"><i></i>${t('গোছানো হচ্ছে…','Polishing…')}</span>`:tnx('pen')+' '+t('সুন্দর করে গুছিয়ে দিন','Polish the writing');
   $('trundo').hidden=S.orig===null;$('trdl').disabled=!S.out;
   /* never leave the panel silent while waiting, and dim a translation that no longer matches the input */
-  const wait=S.busy||S.pending,ld=$('trload');o.classList.toggle('stale',wait&&!!S.out);ld.hidden=!wait;
+  const wait=S.busy||S.pending,ld=$('trload');o.classList.toggle('stale',(wait||!!S.err)&&!!S.out);ld.hidden=!wait;
   if(wait&&!ld.dataset.on){ld.dataset.on=1;ld.textContent=t('অনুবাদ হচ্ছে…','Translating…');setTimeout(()=>{if(ld.isConnected&&ld.dataset.on)ld.textContent=t('সার্ভার চালু হচ্ছে, প্রথমবার এক মিনিট পর্যন্ত লাগতে পারে…','The server is waking up. The first request can take up to a minute…')},6000)}if(!wait)delete ld.dataset.on;
   const m=$('trmsg');m.textContent=S.err||S.msg;m.className='p2-msg'+(S.err?' err':'');$('trsign').innerHTML=AI.signin(S.code)};
  const cnt=()=>{const e=document.getElementById('trcnt');if(e)e.textContent=AI.count(S.inp)+' / '+MAX()};
- const reset=()=>{clearTimeout(S.timer);S.tok++;Object.assign(S,{pending:false,out:'',err:'',code:'',msg:'',busy:false,pbusy:false,orig:null,key:''})};
- const later=(ms=1000)=>{clearTimeout(S.timer);S.pending=false;if(!S.auto||S.inp.trim().length<2){paint();return}S.pending=true;paint();S.timer=setTimeout(()=>run(true),Math.max(ms,S.hold-Date.now()))};
+ const abort=()=>{if(S.ctl){S.ctl.abort();S.ctl=null}};
+ const reset=()=>{abort();clearTimeout(S.timer);S.tok++;S.streaming=false;Object.assign(S,{pending:false,out:'',err:'',code:'',msg:'',busy:false,pbusy:false,orig:null,key:''})};
+ const later=(ms=700)=>{clearTimeout(S.timer);S.pending=false;if(!S.auto||S.inp.trim().length<2){paint();return}S.pending=true;paint();S.timer=setTimeout(()=>run(true),Math.max(ms,S.hold-Date.now()))};
  const polish=async()=>{if(S.pbusy||S.busy||!S.out.trim()||S.out.length>POLISH)return;const src=S.out,tok=S.tok;S.pbusy=true;S.err=S.msg=S.code='';paint();
   try{const r=await TN_API.run('writer',{text:src,mode:'rewrite',lang:'auto',tone:'professional',emoji:false});if(tok!=S.tok)return;S.pbusy=false;const o=String(r.data.text||'').trim();if(o){S.orig=src;S.out=o;S.msg=t('লেখাটি গুছিয়ে দেওয়া হয়েছে। অর্থ ঠিক আছে কিনা মিলিয়ে নিন।','Polished. Check that the meaning is unchanged.')}else S.err=t('কোনো লেখা পাওয়া যায়নি।','No text was returned.')}
   catch(e){if(tok!=S.tok)return;S.pbusy=false;S.code=e.code;S.err=AI.errMsg(e)}
@@ -2509,14 +2520,14 @@ function translatorPage(){
   /* auto-detect: text that is already in the target language would come back unchanged, so flip the Bengali/English direction */
   let flip='';if(S.from=='auto'){const bn=(x.match(/[\u0980-\u09FF]/g)||[]).length,la=(x.match(/[A-Za-z]/g)||[]).length,en=(x.match(/\b(the|is|are|am|was|you|i|we|to|and|of|a|an|in|it|my|your|this|that|have|how|what)\b/gi)||[]).length;
    if(S.to=='bn'&&bn>la){S.to='en';flip=t('লেখাটি বাংলা, তাই ইংরেজিতে অনুবাদ করা হলো। ','The text is Bengali, so it was translated into English. ')}else if(S.to=='en'&&!bn&&en>=2){S.to='bn';flip=t('লেখাটি ইংরেজি, তাই বাংলায় অনুবাদ করা হলো। ','The text is English, so it was translated into Bengali. ')}}
-  S.key=S.from+'|'+S.want+'|'+x;const tok=++S.tok;S.busy=true;S.pbusy=false;S.orig=null;if(!auto)S.out='';paint();
-  try{const r=await TN_API.run('translator',{text:x,from:S.from,to:S.to});if(tok!=S.tok)return;S.busy=false;S.out=String(r.data.text||'');if(S.out.trim())S.msg=flip+t('অনুবাদ হয়েছে।','Translated.');else S.err=t('কোনো অনুবাদ পাওয়া যায়নি।','No translation was returned.')}
-  catch(e){if(tok!=S.tok)return;S.busy=false;S.out='';S.code=e.code;S.err=AI.errMsg(e);if(e.code=='rate_limited')S.hold=Date.now()+(e.retryAfter||30)*1000}
+  S.key=S.from+'|'+S.want+'|'+x;const tok=++S.tok;S.busy=true;S.pbusy=false;S.orig=null;abort();const ctl=S.ctl=new AbortController();if(!auto)S.out='';const prev=S.done=S.streaming?S.done:S.out;S.streaming=false;paint();
+  try{const r=await TN_API.run('translator',{text:x,from:S.from,to:S.to},{signal:ctl.signal,onDelta:v=>{if(tok!=S.tok)return;S.streaming=true;S.out=v;paint()}});if(tok!=S.tok)return;S.busy=false;S.streaming=false;S.out=String(r.data.text||'');if(S.out.trim())S.msg=flip+t('অনুবাদ হয়েছে।','Translated.');else S.err=t('কোনো অনুবাদ পাওয়া যায়নি।','No translation was returned.')}
+  catch(e){if(tok!=S.tok)return;S.busy=false;S.streaming=false;S.out=prev;S.key='';S.code=e.code;S.err=AI.errMsg(e);if(e.code=='rate_limited')S.hold=Date.now()+(e.retryAfter||30)*1000}
   paint();P2.live(S.err||S.msg)};
  const bind=()=>{const $=id=>document.getElementById(id);
   $('tri').oninput=e=>{S.inp=e.target.value;cnt();if(!S.inp.trim()){reset();paint()}else later()};
   $('tri').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=='Enter'){e.preventDefault();run()}};
-  $('trauto').onchange=e=>{S.auto=e.target.checked;jset('tn_trauto',S.auto);if(S.auto)later(0);else clearTimeout(S.timer)};
+  $('trauto').onchange=e=>{S.auto=e.target.checked;jset('tn_trauto',S.auto);if(S.auto)later(0);else{clearTimeout(S.timer);S.pending=false}paint()};
   $('trpolish').onclick=polish;
   $('trundo').onclick=()=>{if(S.orig===null)return;S.out=S.orig;S.orig=null;S.err='';S.msg=t('আগের অনুবাদ ফেরানো হয়েছে।','Restored the translation.');paint()};
   $('trf').onchange=e=>{S.from=e.target.value;reset();view();later(0)};
@@ -2528,7 +2539,7 @@ function translatorPage(){
   $('trcopysrc').onclick=async()=>{if(S.inp)P2.say(await P2.copy(S.inp)?t('কপি হয়েছে।','Copied.'):t('কপি করা যায়নি।','Could not copy.'))};
   $('trdl').onclick=()=>{if(S.out)P2.dl(new Blob([S.out],{type:'text/plain;charset=utf-8'}),'translation.txt')};
   $('trcopy').onclick=async()=>{const ok=await P2.copy(S.out);const m=$('trmsg');m.textContent=ok?t('কপি হয়েছে।','Copied.'):t('কপি করা যায়নি। লেখাটি সিলেক্ট করে কপি করুন।','Could not copy. Select the text and copy it manually.');m.className='p2-msg'+(ok?'':' err');P2.live(m.textContent)}};
- trWake();P2.mount('translator',view,()=>{clearTimeout(S.timer);S.tok++;S.busy=false;S.pbusy=false;S.pending=false;TRX.stop()});
+ trWake();P2.mount('translator',view,()=>{if(S.ctl)S.ctl.abort();clearTimeout(S.timer);S.tok++;S.busy=false;S.pbusy=false;S.pending=false;TRX.stop()});
 }
 /* ===== AI Writing Assistant (#writer): live API only, no templates ===== */
 function writerPage(){

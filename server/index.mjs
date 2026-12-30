@@ -50,6 +50,15 @@ export function createServer(env, fetchFn = fetch) {
       const request = new Request(url, { method: req.method, headers, ...(hasBody ? { body: limitedBody(req, cap, state), duplex: 'half' } : {}) });
       const out = await handle(request, env, fetchFn);
       const h = Object.fromEntries(out.headers);
+      /* streamed translation: forward each piece as it arrives, and stop the provider call if the browser goes away */
+      if (out.body && String(h['content-type']).startsWith('text/event-stream')) {
+        res.writeHead(out.status, h);
+        const reader = out.body.getReader(), stop = () => { reader.cancel().catch(() => {}); };
+        res.once('close', stop);
+        for (;;) { const { value, done } = await reader.read(); if (done || res.destroyed) break; res.write(value); }
+        res.off('close', stop);
+        return res.end();
+      }
       const body = Buffer.from(await out.arrayBuffer());
       /* A body we did not finish reading (rejected early) must not be reused on this connection. */
       if (hasBody && !req.complete) h.connection = 'close';

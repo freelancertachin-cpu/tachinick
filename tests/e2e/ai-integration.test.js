@@ -48,7 +48,7 @@ const wait=(pg,ms)=>pg.waitForTimeout(ms||300);
   errors.push(...s.errs);await s.b.close()}
  /* ---- Translator direction ---- */
  {let body;const s=await session('translator','api',{'/api/ai/translate':async r=>{body=JSON.parse(r.request().postData()).input;return J(200,{ok:true,data:{text:'ok'}})(r)}});const {pg}=s;await s.go('translator');
-  const run=async(text,to)=>{await pg.selectOption('#trf','auto');await pg.selectOption('#trt',to);await pg.fill('#tri',text);await pg.click('#trgo');await wait(pg)};
+  await pg.uncheck('#trauto');const run=async(text,to)=>{await pg.selectOption('#trf','auto');await pg.selectOption('#trt',to);await pg.fill('#tri',text);await pg.click('#trgo');await wait(pg)};
   await run('আমি ভাত খাই','bn');ok('Bengali text with Bengali target goes to English',body.to=='en'&&(await pg.inputValue('#trt'))=='en',body);
   await run('What is the price of this?','en');ok('English text with English target goes to Bengali',body.to=='bn',body);
   await run('ami tomake valobashi','en');ok('Banglish is not flipped',body.to=='en',body);

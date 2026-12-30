@@ -13,6 +13,7 @@ const wait=pg=>pg.waitForTimeout(250);
   let body=null,calls=0,reply=J(200,{ok:true,data:f.data,provider:'gemini'});
   const s=await session(name,'demo',{[f.path]:async r=>{calls++;body=JSON.parse(r.request().postData()).input;return reply(r)},'/api/status':J(200,{ok:true,features:{}})});const {pg,go}=s;
   await go(name);
+  if(name=='translator')await pg.uncheck('#trauto'); /* these checks drive the manual button; automatic mode is in live-translate.test.js */
   ok(name+': no DEMO badge or demo wording, even with mode "demo" forced in config',!(await pg.$('.p2 .p2demo'))&&!/demo|ডেমো/i.test(await pg.innerText('.p2')));
   ok(name+': privacy notice shown',/Google Gemini/.test(await pg.innerText('.p2')));
   await pg.click(f.go);ok(name+': empty input rejected without a request',/first/i.test(await pg.innerText(f.msg))&&calls==0);
@@ -52,7 +53,7 @@ const wait=pg=>pg.waitForTimeout(250);
   await pg.click('#wrre');await wait(pg);ok('regenerate asks for a new variation',body.variant==1,body);
   for(const task of ['rewrite','grammar','expand','summarize']){await pg.selectOption('#wrtask',task);await pg.fill('#wrtopic','Line one.\nLine two.');await pg.click('#wrgo');await wait(pg);ok('writer task '+task+' keeps line breaks and uses the input language',body.mode==task&&body.lang=='auto'&&body.text=='Line one.\nLine two.',body)}
   errors.push(...s.errs);await s.b.close()}
- {let body;const s=await session('translator','api',{'/api/ai/translate':async r=>{body=JSON.parse(r.request().postData()).input;return J(200,{ok:true,data:{text:'বাইরে'}})(r)}});const {pg}=s;await s.go('translator');
+ {let body;const s=await session('translator','api',{'/api/ai/translate':async r=>{body=JSON.parse(r.request().postData()).input;return J(200,{ok:true,data:{text:'বাইরে'}})(r)}});const {pg}=s;await s.go('translator');await pg.uncheck('#trauto');
   ok('translator defaults to auto-detect → English, swap disabled',(await pg.inputValue('#trf'))=='auto'&&(await pg.inputValue('#trt'))=='en'&&await pg.isDisabled('#trswap'));
   await pg.fill('#tri','kemon acho');await pg.click('#trgo');await wait(pg);ok('auto-detect is sent',body.from=='auto'&&body.to=='en',body);
   await pg.selectOption('#trf','en');await pg.selectOption('#trt','ar');await pg.fill('#tri','hello');await pg.click('#trgo');await wait(pg);ok('other languages are sent',body.from=='en'&&body.to=='ar',body);
