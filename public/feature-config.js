@@ -16,7 +16,9 @@ window.TN_FEATURE_CONFIG={
     writer:{endpoint:'/api/ai/write',...wait},
     hashtags:{endpoint:'/api/ai/hashtags',...wait},
     bgremove:{endpoint:'/api/image/remove-background',...wait},
-    application:{endpoint:'/api/ai/application',...wait}
+    application:{endpoint:'/api/ai/application',...wait},
+    imagetext:{endpoint:'/api/ai/translate-image',...wait},
+    website:{endpoint:'/api/ai/translate-website',...wait}
   }
 };
 })();

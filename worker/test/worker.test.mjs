@@ -41,13 +41,13 @@ const v1 = (feature, input) => ({ feature, input });
 test('status: boolean flags only, no secret values, features map', async () => {
   reset();
   const { r, j } = await call('/api/status', { method: 'GET', tok: null, env: BGENV });
-  assert.equal(r.status, 200); assert.deepEqual(j.features, { translator: true, writer: true, hashtags: true, application: true, bgremove: true });
+  assert.equal(r.status, 200); assert.deepEqual(j.features, { translator: true, writer: true, hashtags: true, application: true, imagetext: true, website: true, bgremove: true });
   const s = JSON.stringify(j); assert.ok(!s.includes('test-key-not-real') && !s.includes('bg-test-key-not-real'));
 });
 test('status: bgremove false without CLEARBACKDROP_API_KEY; all false without Gemini config', async () => {
   reset();
   assert.equal((await call('/api/status', { method: 'GET', tok: null })).j.features.bgremove, false);
-  assert.deepEqual((await call('/api/status', { method: 'GET', tok: null, env: {} })).j.features, { translator: false, writer: false, hashtags: false, application: false, bgremove: false });
+  assert.deepEqual((await call('/api/status', { method: 'GET', tok: null, env: {} })).j.features, { translator: false, writer: false, hashtags: false, application: false, imagetext: false, website: false, bgremove: false });
 });
 test('CORS: allowed origin echoed; other origin rejected; preflight', async () => {
   reset();
@@ -203,7 +203,7 @@ test('rate limiter: missing or failing binding fails closed (503), no provider c
     assert.equal(x.r.status, 503); assert.equal(calls.filter((c) => !c.u.includes('service_accounts')).length, 0);
   }
   const st = await call('/api/status', { method: 'GET', tok: null, env: noRl });
-  assert.equal(st.j.rateLimiting, 'unavailable'); assert.deepEqual(st.j.features, { translator: false, writer: false, hashtags: false, application: false, bgremove: false });
+  assert.equal(st.j.rateLimiting, 'unavailable'); assert.deepEqual(st.j.features, { translator: false, writer: false, hashtags: false, application: false, imagetext: false, website: false, bgremove: false });
 });
 test('rate limiter: 429 carries Retry-After 60, keys are separate per user and per feature, limited call never reaches a provider', async () => {
   const n = new Map();
