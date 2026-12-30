@@ -45,6 +45,9 @@ export function createServer(env, fetchFn = fetch) {
       const headers = new Headers();
       for (const [k, v] of Object.entries(req.headers)) headers.set(k, Array.isArray(v) ? v.join(', ') : v);
       const state = { tooLarge: false };
+      /* one line per API call, so a working or failing provider can be seen in the logs: route, status, time. Never bodies or headers. */
+      const started = Date.now();
+      const note = (status, extra = '') => { if (url.pathname.startsWith('/api/') && req.method === 'POST') console.log('api', url.pathname.slice(0, 60), status, (Date.now() - started) + 'ms' + extra); };
       const hasBody = req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS';
       const cap = url.pathname === '/api/image/remove-background' || url.pathname === '/api/ai/translate-image' ? MAX_IMAGE_BODY : MAX_TEXT_BODY;
       const request = new Request(url, { method: req.method, headers, ...(hasBody ? { body: limitedBody(req, cap, state), duplex: 'half' } : {}) });
@@ -55,7 +58,9 @@ export function createServer(env, fetchFn = fetch) {
         res.writeHead(out.status, h);
         const reader = out.body.getReader(), stop = () => { reader.cancel().catch(() => {}); };
         res.once('close', stop);
-        for (;;) { const { value, done } = await reader.read(); if (done || res.destroyed) break; res.write(value); }
+        let last = '';
+        for (;;) { const { value, done } = await reader.read(); if (done || res.destroyed) break; last = Buffer.from(value).toString(); res.write(value); }
+        note(out.status, last.includes('"done":true') ? ' stream=done' : res.destroyed ? ' stream=cancelled' : ' stream=failed');
         res.off('close', stop);
         return res.end();
       }
@@ -67,6 +72,7 @@ export function createServer(env, fetchFn = fetch) {
         res.writeHead(413, h);
         return res.end(JSON.stringify({ ok: false, error: { code: 'too_large', message: 'Request too large.' } }));
       }
+      note(out.status);
       res.writeHead(out.status, h);
       res.end(body);
     } catch (e) {
