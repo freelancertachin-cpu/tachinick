@@ -163,12 +163,12 @@ export function cleanHashtags(list, count) {
 }
 
 /* ---------- Gemini ---------- */
-async function gemini(env, spec, fetchFn) {
+async function geminiFetch(env, spec, fetchFn, method, signal) {
   const body = { systemInstruction: { parts: [{ text: spec.sys }] }, contents: [{ role: 'user', parts: [...(spec.parts || []), { text: spec.user }] }], generationConfig: { maxOutputTokens: 8192 } };
   if (spec.json) body.generationConfig.responseMimeType = 'application/json';
   let r;
   try {
-    r = await fetchFn('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(env.GEMINI_MODEL) + ':generateContent', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout(spec.timeout || 25000) });
+    r = await fetchFn('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(env.GEMINI_MODEL) + method, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(body), signal });
   } catch (e) { throw new ApiError(504, 'upstream_timeout', 'The AI provider did not answer in time.'); }
   if (!r.ok) {
     /* status codes only: never the key, the prompt or the provider's free-text message */
@@ -178,6 +178,10 @@ async function gemini(env, spec, fetchFn) {
   if (r.status === 429) throw new ApiError(429, 'rate_limited', 'The AI provider is rate limiting requests.', { retryAfter: Number(r.headers.get('retry-after')) || 30 });
   if (r.status === 401 || r.status === 403) throw new ApiError(503, 'not_configured', 'The AI provider rejected the server configuration.');
   if (!r.ok) throw new ApiError(502, 'bad_upstream', 'The AI provider returned an error.');
+  return r;
+}
+async function gemini(env, spec, fetchFn) {
+  const r = await geminiFetch(env, spec, fetchFn, ':generateContent', AbortSignal.timeout(spec.timeout || 25000));
   let d; try { d = await r.json(); } catch { throw new ApiError(502, 'bad_upstream', 'The AI provider returned an unreadable response.'); }
   if (d && d.promptFeedback && d.promptFeedback.blockReason) throw new ApiError(422, 'blocked', 'The request was blocked by the AI provider safety filter.');
   const c = d && d.candidates && d.candidates[0];
@@ -186,6 +190,56 @@ async function gemini(env, spec, fetchFn) {
   const text = c && c.content && Array.isArray(c.content.parts) ? c.content.parts.map((x) => (typeof x.text === 'string' ? x.text : '')).join('').trim() : '';
   if (!text) throw new ApiError(502, 'bad_upstream', 'The AI provider returned no text.');
   return text;
+}
+
+/* Translation as Server-Sent Events: {delta} pieces, then {done,text}; a failure after the stream has started is {error}.
+   Failures before the first byte are ordinary JSON errors. Cancelling the stream (the browser gave up) stops the provider call. */
+async function translateStream(env, input, fetchFn) {
+  const spec = buildTranslate(input), ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
+  let r;
+  try { r = await geminiFetch(env, spec, fetchFn, ':streamGenerateContent?alt=sse', ctl.signal); }
+  catch (e) { clearTimeout(timer); throw e; }
+  if (!r.body) { clearTimeout(timer); throw new ApiError(502, 'bad_upstream', 'The AI provider returned an unreadable response.'); }
+  const reader = r.body.getReader(), dec = new TextDecoder(), enc = new TextEncoder();
+  let buf = '', full = '', finish = '';
+  return new ReadableStream({
+    async start(c) {
+      const emit = (o) => c.enqueue(enc.encode('data: ' + JSON.stringify(o) + '\n\n'));
+      const line = (l) => {
+        if (!l.startsWith('data:')) return;
+        let d; try { d = JSON.parse(l.slice(5)); } catch { return; }
+        if (d.promptFeedback && d.promptFeedback.blockReason) throw new ApiError(422, 'blocked', 'The request was blocked by the AI provider safety filter.');
+        const k = d.candidates && d.candidates[0];
+        if (!k) return;
+        if (k.finishReason) finish = k.finishReason;
+        const piece = ((k.content && k.content.parts) || []).map((x) => (typeof x.text === 'string' && !x.thought ? x.text : '')).join('');
+        if (!piece) return;
+        full += piece;
+        if (full.length > 20000) throw new ApiError(502, 'bad_upstream', 'Output too long.');
+        emit({ delta: piece });
+      };
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split('\n'); buf = lines.pop();
+          lines.forEach((l) => line(l.trimEnd()));
+        }
+        line(buf.trimEnd());
+        if (finish === 'SAFETY') throw new ApiError(422, 'blocked', 'The response was blocked by the AI provider safety filter.');
+        if (finish !== 'STOP' || !full.trim()) throw new ApiError(502, 'bad_upstream', 'The AI response was cut off. Try again.');
+        emit({ done: true, text: full.trim() });
+      } catch (e) {
+        const known = e instanceof ApiError;
+        try { emit({ error: { code: known ? e.code : 'upstream_timeout', message: known ? e.message : 'The AI provider did not finish in time.' } }); } catch {}
+        ctl.abort();
+      }
+      clearTimeout(timer);
+      try { c.close(); } catch {}
+    },
+    cancel() { clearTimeout(timer); ctl.abort(); }
+  });
 }
 
 /* ---------- image text (OCR + translation with positions) and website translation ---------- */
@@ -333,6 +387,10 @@ export async function handle(req, env, fetchFn = fetch) {
     const v1 = body.input && typeof body.input === 'object' && !Array.isArray(body.input);
     if (v1 && body.feature !== undefined && body.feature !== feature) throw new ApiError(400, 'invalid_input', 'feature does not match the endpoint.');
     const input = v1 ? body.input : body;
+    if (feature === 'translator' && v1 && (req.headers.get('accept') || '').includes('text/event-stream')) {
+      const stream = await translateStream(env, input, fetchFn);
+      return new Response(stream, { status: 200, headers: { ...baseHeaders(origin), 'content-type': 'text/event-stream; charset=utf-8', 'x-accel-buffering': 'no' } });
+    }
     let data;
     if (feature === 'bgremove') data = await removeBackground(input, env, fetchFn);
     else if (feature === 'imagetext') data = await imageText(input, env, fetchFn);
