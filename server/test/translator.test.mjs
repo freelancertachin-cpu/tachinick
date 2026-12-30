@@ -65,3 +65,6 @@ test('SSRF: private, local and odd addresses are refused', async () => {
   await assert.rejects(fetchPage('http://rebind.example.com/', { resolve: rebinding }), { status: 400 });
   srv.close();
 });
+test('custom domain is an allowed origin; look-alikes are not', async () => {
+  for (const [o, s] of [['https://tachinick.devs.surf', 204], ['https://evil.devs.surf', 403], ['http://tachinick.devs.surf', 403]]) assert.equal((await handle(new Request('https://x/api/ai/translate', { method: 'OPTIONS', headers: { origin: o } }), env)).status, s, o);
+});
