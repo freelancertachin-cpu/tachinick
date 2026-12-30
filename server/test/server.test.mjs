@@ -39,7 +39,7 @@ const post = async (path, input, { tok, origin = ORIGIN, raw } = {}) => {
 test('health and status; no secret values anywhere', async () => {
   assert.deepEqual(await (await fetch(base + '/health')).json(), { ok: true });
   const s = await (await fetch(base + '/api/status', { headers: { origin: ORIGIN } })).text(), j = JSON.parse(s);
-  assert.deepEqual(j.features, { translator: true, writer: true, hashtags: true, application: true, bgremove: true });
+  assert.deepEqual(j.features, { translator: true, writer: true, hashtags: true, application: true, imagetext: true, website: true, bgremove: true });
   assert.equal(j.rateLimiting, 'instance-only');
   assert.doesNotMatch(s, /test-gemini-key|test-bg-key/);
 });

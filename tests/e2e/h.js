@@ -9,6 +9,7 @@ async function open(opts={}){const b=await chromium.launch({args:opts.args||[]})
  await pg.addInitScript(()=>{try{localStorage.setItem('tn_l','en');localStorage.setItem('tn_p_bio','1');localStorage.setItem('tn_p_account','1')}catch(e){}});
  /* hermetic: the real Worker is never contacted by browser tests (status checks get a 503 and the page falls back to the labelled demo) */
  await ctx.route('https://tachinick-api.begumsohida446.workers.dev/**',r=>r.fulfill({status:503,contentType:'application/json',body:'{}'}));
+ await ctx.route('https://tachinick-api.onrender.com/**',r=>r.fulfill({status:503,contentType:'application/json',body:'{}'}));
  await pg.goto('file://'+HTML);await pg.waitForTimeout(500);
  const go=async h=>{await pg.evaluate(h=>{location.hash=h},h);await pg.waitForTimeout(250)};
  return{b,ctx,pg,errs,go}}

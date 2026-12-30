@@ -4,6 +4,7 @@
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { handle } from '../worker/src/index.js';
+import { fetchPage } from './fetch-page.mjs';
 
 const MAX_IMAGE_BODY = 12_000_000; // bytes; same cap the handler applies to background removal
 const MAX_TEXT_BODY = 160_000;     // 40 000 characters of UTF-8 at most
@@ -13,7 +14,7 @@ const SECURITY = { 'x-content-type-options': 'nosniff', 'cache-control': 'no-sto
    in-memory limiter is used (20 requests / 60 s per user and feature). It is per instance and resets on restart. */
 export const readEnv = (src) => ({
   GEMINI_API_KEY: src.GEMINI_API_KEY, GEMINI_MODEL: src.GEMINI_MODEL, FIREBASE_PROJECT_ID: src.FIREBASE_PROJECT_ID,
-  CLEARBACKDROP_API_KEY: src.CLEARBACKDROP_API_KEY, ALLOW_MEMORY_RATE_LIMIT: '1'
+  CLEARBACKDROP_API_KEY: src.CLEARBACKDROP_API_KEY, ALLOW_MEMORY_RATE_LIMIT: '1', fetchPage
 });
 
 const reply = (res, status, body, headers) => {
@@ -45,7 +46,7 @@ export function createServer(env, fetchFn = fetch) {
       for (const [k, v] of Object.entries(req.headers)) headers.set(k, Array.isArray(v) ? v.join(', ') : v);
       const state = { tooLarge: false };
       const hasBody = req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS';
-      const cap = url.pathname === '/api/image/remove-background' ? MAX_IMAGE_BODY : MAX_TEXT_BODY;
+      const cap = url.pathname === '/api/image/remove-background' || url.pathname === '/api/ai/translate-image' ? MAX_IMAGE_BODY : MAX_TEXT_BODY;
       const request = new Request(url, { method: req.method, headers, ...(hasBody ? { body: limitedBody(req, cap, state), duplex: 'half' } : {}) });
       const out = await handle(request, env, fetchFn);
       const h = Object.fromEntries(out.headers);
