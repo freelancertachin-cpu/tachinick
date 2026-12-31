@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#2B4BDB">
 <meta property="og:type" content="website"><meta property="og:site_name" content="TachiNick"><meta property="og:title" content="TachiNick — Nicknames, Fancy Text & Bio Tools"><meta property="og:description" content="Create stylish nicknames, fancy text, gaming names and social bios in your browser. Copy the result in one tap. Free, no sign-up.">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="TachiNick — Nicknames, Fancy Text & Bio Tools"><meta name="twitter:description" content="Create stylish nicknames, fancy text, gaming names and social bios in your browser. Copy the result in one tap. Free, no sign-up.">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=2"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1943,7 +1943,7 @@ class TnApiError extends Error{constructor(code,msg,status,retryAfter){super(msg
 const TN_LOCAL={};
 const apiProvider={name:'api',live:true,async run(f,input,opts){const cfg=TN_FEATURES[f];if(!cfg)throw new TnApiError('unknown_feature',f);const ctl=new AbortController();let timedOut=false;const to=setTimeout(()=>{timedOut=true;ctl.abort()},cfg.timeoutMs);if(opts&&opts.signal){if(opts.signal.aborted)ctl.abort();else opts.signal.addEventListener('abort',()=>ctl.abort(),{once:true})}
  const tok=await tnAuth.token();if(!tok){clearTimeout(to);throw new TnApiError('auth_required','Sign in required')}
- let r;try{r=await fetch(tnUrl(cfg.endpoint),{method:'POST',headers:{'Content-Type':'application/json',Accept:opts&&opts.onDelta?'text/event-stream, application/json':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({feature:f,input}),signal:ctl.signal,credentials:'omit'})}catch(e){clearTimeout(to);if(opts&&opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');if(timedOut)throw new TnApiError('timeout','timeout');throw Object.assign(new TnApiError('unavailable',String(e&&e.message||e)),{server:await tnWhy(cfg.endpoint)})}
+ let r;try{r=await tnFetch(tnUrl(cfg.endpoint),{method:'POST',headers:{'Content-Type':'application/json',Accept:opts&&opts.onDelta?'text/event-stream, application/json':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({feature:f,input}),signal:ctl.signal,credentials:'omit'})}catch(e){clearTimeout(to);if(opts&&opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');if(timedOut)throw new TnApiError('timeout','timeout');throw Object.assign(new TnApiError('unavailable',String(e&&e.message||e)),{server:await tnWhy(cfg.endpoint)})}
  const rid=r.headers.get('X-Request-Id')||'';
  if(r.ok&&opts&&opts.onDelta&&/^text\/event-stream/.test(r.headers.get('Content-Type')||'')){try{return await tnStream(r,opts.onDelta)}catch(e){if(opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');if(e instanceof TnApiError){e.rid=e.rid||rid;throw e}throw Object.assign(new TnApiError(timedOut?'timeout':'unavailable',String(e&&e.message||e)),{server:e instanceof SyntaxError?'bad_stream':'stream_cut',rid})}finally{clearTimeout(to)}}
  clearTimeout(to);const ra=+r.headers.get('Retry-After')||0;let j=null;try{j=await r.json()}catch(e){}
@@ -1961,6 +1961,7 @@ async function tnStream(r,onDelta){const rd=r.body.getReader(),dec=new TextDecod
  throw Object.assign(new TnApiError('unavailable','The translation stream ended early.'),{server:'stream_cut'})}
 /* a browser does not say why a request failed. If the server still answers a plain ping, something blocked the call (CORS, a shield or an extension). */
 async function tnWhy(ep){if(navigator.onLine===false)return'offline';const c=new AbortController(),to=setTimeout(()=>c.abort(),5000);try{await fetch(tnUrl(ep).replace(/\/api\/.*$/,'/health'),{mode:'no-cors',cache:'no-store',signal:c.signal});return'blocked'}catch(e){return'network'}finally{clearTimeout(to)}}
+async function tnFetch(u,init){try{return await fetch(u,init)}catch(e){if(init.signal.aborted||navigator.onLine===false||/remove-background/.test(u))throw e;await new Promise(ok=>setTimeout(ok,150));if(init.signal.aborted)throw e;return fetch(u,init)}}
 async function tnRun(f,input,opts){if(TN_FEATURES[f])return Object.assign(await apiProvider.run(f,input,opts),{mode:'api'});
  const fn=TN_LOCAL[f];if(!fn)throw new TnApiError('unknown_feature',f);return{data:await fn(input),provider:'local',live:false,mode:'local'}}
 window.TN_API={auth:tnAuth,run:tnRun,register:(f,fn)=>{TN_LOCAL[f]=fn},config:TN_FEATURES,Error:TnApiError};
@@ -2375,6 +2376,11 @@ const trTabs=()=>`<div class="tr-tabs" role="tablist">${[['text',P2.t('লেখ
 const trBindTabs=view=>document.querySelectorAll('[data-trtab]').forEach(b=>b.onclick=()=>{TRX.stop();TRX.tab=b.dataset.trtab;view()});
 /* a sleeping free server takes about a minute to start, so start it as soon as the page opens */
 const trWake=()=>{try{const u=new URL(tnUrl(TN_API.config.translator.endpoint),location.href);if(/\.onrender\.com$/.test(u.hostname))fetch(u.origin+'/health',{mode:'no-cors',cache:'no-store'}).catch(()=>{})}catch(e){}};
+/* only AI pages ping the server: the other tools promise that nothing leaves the device */
+const tnWarm=()=>{if(!document.hidden&&/translat|writer|hashtag|application|bg/i.test(location.hash))trWake()};
+addEventListener('load',tnWarm);addEventListener('hashchange',tnWarm);document.addEventListener('visibilitychange',tnWarm);setInterval(tnWarm,600000);
+/* the same text in the same direction is answered from memory for ten minutes (this tab only, never stored) */
+const TRC={m:new Map(),get(k){const v=this.m.get(k);return v&&Date.now()-v.at<600000?v.text:''},put(k,text){this.m.delete(k);this.m.set(k,{text,at:Date.now()});if(this.m.size>30)this.m.delete(this.m.keys().next().value)}};
 const trErr=e=>e&&e.status==404?P2.t('সার্ভার এখনো আপডেট হয়নি, তাই এই ফিচার চালু হয়নি।','The server has not been updated yet, so this feature is not available.'):AI.errMsg(e);
 const trSwapBtn=id=>`<button type="button" class="tr-swap" id="${id}" aria-label="${tnE(P2.t('ভাষা অদলবদল','Swap languages'))}">${tnx('swap')}</button>`;
 function trLangBar(box,pre,st,LN,changed){
@@ -2530,8 +2536,8 @@ function translatorPage(){
   /* auto-detect: text that is already in the target language would come back unchanged, so flip the Bengali/English direction */
   let flip='';if(S.from=='auto'){const bn=(x.match(/[\u0980-\u09FF]/g)||[]).length,la=(x.match(/[A-Za-z]/g)||[]).length,en=(x.match(/\b(the|is|are|am|was|you|i|we|to|and|of|a|an|in|it|my|your|this|that|have|how|what)\b/gi)||[]).length;
    if(S.to=='bn'&&bn>la){S.to='en';flip=t('লেখাটি বাংলা, তাই ইংরেজিতে অনুবাদ করা হলো। ','The text is Bengali, so it was translated into English. ')}else if(S.to=='en'&&!bn&&en>=2){S.to='bn';flip=t('লেখাটি ইংরেজি, তাই বাংলায় অনুবাদ করা হলো। ','The text is English, so it was translated into Bengali. ')}}
-  S.key=S.from+'|'+S.want+'|'+x;const tok=++S.tok;S.busy=true;S.pbusy=false;S.orig=null;abort();const ctl=S.ctl=new AbortController();if(!auto)S.out='';const prev=S.done=S.streaming?S.done:S.out;S.streaming=false;paint();
-  try{const r=await TN_API.run('translator',{text:x,from:S.from,to:S.to},{signal:ctl.signal,onDelta:v=>{if(tok!=S.tok)return;S.streaming=true;S.out=v;paint()}});if(tok!=S.tok)return;S.busy=false;S.streaming=false;S.out=String(r.data.text||'');if(S.out.trim())S.msg=flip+t('অনুবাদ হয়েছে।','Translated.');else S.err=t('কোনো অনুবাদ পাওয়া যায়নি।','No translation was returned.')}
+  S.key=S.from+'|'+S.want+'|'+x;const ck=S.from+'|'+S.to+'|'+x,hit=auto?TRC.get(ck):'';if(hit){abort();S.tok++;S.busy=S.streaming=false;S.out=hit;S.msg=flip+t('অনুবাদ হয়েছে।','Translated.');paint();return}const tok=++S.tok;S.busy=true;S.pbusy=false;S.orig=null;abort();const ctl=S.ctl=new AbortController();if(!auto)S.out='';const prev=S.done=S.streaming?S.done:S.out;S.streaming=false;paint();
+  try{const r=await TN_API.run('translator',{text:x,from:S.from,to:S.to},{signal:ctl.signal,onDelta:v=>{if(tok!=S.tok)return;S.streaming=true;S.out=v;paint()}});if(tok!=S.tok)return;S.busy=false;S.streaming=false;S.out=String(r.data.text||'');if(S.out.trim())TRC.put(ck,S.out);if(S.out.trim())S.msg=flip+t('অনুবাদ হয়েছে।','Translated.');else S.err=t('কোনো অনুবাদ পাওয়া যায়নি।','No translation was returned.')}
   catch(e){if(tok!=S.tok)return;S.busy=false;S.streaming=false;S.out=prev;S.key='';S.code=e.code;S.err=AI.errMsg(e);if(e.code=='rate_limited')S.hold=Date.now()+(e.retryAfter||30)*1000}
   paint();P2.live(S.err||S.msg)};
  const bind=()=>{const $=id=>document.getElementById(id);

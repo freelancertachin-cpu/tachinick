@@ -19,6 +19,7 @@ V=https://tachinick-880ab--pr1-integration-complete-j05jtrdx.web.app  # retired 
 chk "retired preview origin rejected" 403 "$(code -X OPTIONS -H "Origin: $V" $B/api/ai/translate)"
 for a in create-identity text-tools image-tools social-media brand-design everyday-utilities my-workspace account-privacy; do chk "category art $a" "200 image/webp" "$(curl -s -o /dev/null -w '%{http_code} %{content_type}' --max-time 30 $O/assets/categories/$a.webp)"; done
 for n in index.html feature-config.js assets/categories/everyday-utilities.webp; do chk "live $n matches repository" "$(sha256sum public/$n | cut -d' ' -f1)" "$(curl -s --max-time 30 $O/$n | sha256sum | cut -d' ' -f1)"; done
+for n in favicon.ico assets/icon-192.png assets/icon-512.png assets/apple-touch-icon.png manifest.webmanifest; do chk "live $n matches repository" "$(sha256sum public/$n | cut -d' ' -f1)" "$(curl -s --max-time 30 $O/$n | sha256sum | cut -d' ' -f1)"; done
 chk "no demo provider on live site" 0 "$(curl -s --max-time 30 $O/ | grep -cE 'demoProvider|fallbackToDemo')"
 chk "http redirects to https" 301 "$(code http://tachinick-880ab.web.app/)"
 echo "LIVE SMOKE: $p passed, $f failed"; [ $f -eq 0 ]
