@@ -1943,21 +1943,24 @@ class TnApiError extends Error{constructor(code,msg,status,retryAfter){super(msg
 const TN_LOCAL={};
 const apiProvider={name:'api',live:true,async run(f,input,opts){const cfg=TN_FEATURES[f];if(!cfg)throw new TnApiError('unknown_feature',f);const ctl=new AbortController();let timedOut=false;const to=setTimeout(()=>{timedOut=true;ctl.abort()},cfg.timeoutMs);if(opts&&opts.signal){if(opts.signal.aborted)ctl.abort();else opts.signal.addEventListener('abort',()=>ctl.abort(),{once:true})}
  const tok=await tnAuth.token();if(!tok){clearTimeout(to);throw new TnApiError('auth_required','Sign in required')}
- let r;try{r=await fetch(tnUrl(cfg.endpoint),{method:'POST',headers:{'Content-Type':'application/json',Accept:opts&&opts.onDelta?'text/event-stream, application/json':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({feature:f,input}),signal:ctl.signal,credentials:'omit'})}catch(e){clearTimeout(to);if(opts&&opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');throw new TnApiError(timedOut?'timeout':'unavailable',String(e&&e.message||e))}
- if(r.ok&&opts&&opts.onDelta&&/^text\/event-stream/.test(r.headers.get('Content-Type')||'')){try{return await tnStream(r,opts.onDelta)}catch(e){if(opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');if(e instanceof TnApiError)throw e;throw new TnApiError(timedOut?'timeout':'unavailable',String(e&&e.message||e))}finally{clearTimeout(to)}}
+ let r;try{r=await fetch(tnUrl(cfg.endpoint),{method:'POST',headers:{'Content-Type':'application/json',Accept:opts&&opts.onDelta?'text/event-stream, application/json':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({feature:f,input}),signal:ctl.signal,credentials:'omit'})}catch(e){clearTimeout(to);if(opts&&opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');if(timedOut)throw new TnApiError('timeout','timeout');throw Object.assign(new TnApiError('unavailable',String(e&&e.message||e)),{server:await tnWhy(cfg.endpoint)})}
+ const rid=r.headers.get('X-Request-Id')||'';
+ if(r.ok&&opts&&opts.onDelta&&/^text\/event-stream/.test(r.headers.get('Content-Type')||'')){try{return await tnStream(r,opts.onDelta)}catch(e){if(opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');if(e instanceof TnApiError){e.rid=e.rid||rid;throw e}throw Object.assign(new TnApiError(timedOut?'timeout':'unavailable',String(e&&e.message||e)),{server:e instanceof SyntaxError?'bad_stream':'stream_cut',rid})}finally{clearTimeout(to)}}
  clearTimeout(to);const ra=+r.headers.get('Retry-After')||0;let j=null;try{j=await r.json()}catch(e){}
- const sc=j&&j.error&&j.error.code,fail=(c,m,st)=>Object.assign(new TnApiError(c,m,st),{server:sc});
- if(r.status==429)throw new TnApiError('rate_limited','Too many requests',429,ra);if(r.status==400||r.status==413||r.status==415||r.status==422)throw new TnApiError('bad_request',(j&&j.error&&j.error.message)||'Bad request',r.status);if(r.status==401)throw new TnApiError('auth_required','Sign in required',401);if(r.status==403)throw new TnApiError('forbidden','Not allowed',r.status);
+ const sc=j&&j.error&&j.error.code,fail=(c,m,st)=>Object.assign(new TnApiError(c,m,st),{server:sc,rid:rid||(j&&j.requestId)||''});
+ if(r.status==429)throw Object.assign(new TnApiError('rate_limited','Too many requests',429,ra),{rid});if(r.status==400||r.status==413||r.status==415||r.status==422)throw new TnApiError('bad_request',(j&&j.error&&j.error.message)||'Bad request',r.status);if(r.status==401)throw new TnApiError('auth_required','Sign in required',401);if(r.status==403)throw new TnApiError('forbidden','Not allowed',r.status);
  if(r.status==404||r.status==405||r.status==501||r.status==503)throw fail('unavailable','Service unavailable',r.status);if(!r.ok)throw fail('unavailable','Server error',r.status);
  if(!j||j.ok!==true||typeof j.data!=='object'||j.data===null)throw new TnApiError('bad_response','Unexpected response shape',r.status);return{data:j.data,provider:String(j.provider||'api'),live:true}}};
 /* reads the translation event stream; a server without streaming answers with ordinary JSON and never gets here */
 async function tnStream(r,onDelta){const rd=r.body.getReader(),dec=new TextDecoder();let buf='',full='';
  for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const parts=buf.split('\n\n');buf=parts.pop();
   for(const p of parts){if(!p.startsWith('data:'))continue;const m=JSON.parse(p.slice(5));
-   if(m.error){const c=m.error.code;throw Object.assign(new TnApiError(c=='blocked'?'bad_request':'unavailable',m.error.message),{server:c})}
+   if(m.error){const c=m.error.code;throw Object.assign(new TnApiError(c=='blocked'?'bad_request':'unavailable',m.error.message),{server:c,rid:m.requestId})}
    if(m.delta){full+=m.delta;onDelta(full)}
    if(m.done)return{data:{text:m.text},provider:'gemini',live:true}}}
- throw new TnApiError('unavailable','The translation stream ended early.')}
+ throw Object.assign(new TnApiError('unavailable','The translation stream ended early.'),{server:'stream_cut'})}
+/* a browser does not say why a request failed. If the server still answers a plain ping, something blocked the call (CORS, a shield or an extension). */
+async function tnWhy(ep){if(navigator.onLine===false)return'offline';const c=new AbortController(),to=setTimeout(()=>c.abort(),5000);try{await fetch(tnUrl(ep).replace(/\/api\/.*$/,'/health'),{mode:'no-cors',cache:'no-store',signal:c.signal});return'blocked'}catch(e){return'network'}finally{clearTimeout(to)}}
 async function tnRun(f,input,opts){if(TN_FEATURES[f])return Object.assign(await apiProvider.run(f,input,opts),{mode:'api'});
  const fn=TN_LOCAL[f];if(!fn)throw new TnApiError('unknown_feature',f);return{data:await fn(input),provider:'local',live:false,mode:'local'}}
 window.TN_API={auth:tnAuth,run:tnRun,register:(f,fn)=>{TN_LOCAL[f]=fn},config:TN_FEATURES,Error:TnApiError};
@@ -2342,7 +2345,14 @@ function qrstudio(){const t=P2.t,card=vCard(jget('tn_card'))||{};
 /* ===== Shared helpers for the four API-capable tools (Translator, Writer, Hashtags, Background Remover) ===== */
 const AI={
  /* error -> readable message (rate limit, bad request, etc.) */
- errMsg(e){const t=P2.t,c=e&&e.code;
+ errMsg(e){const m=AI.why(e);return m&&e&&e.rid?m+' (ID: '+String(e.rid).slice(0,8)+')':m},
+ why(e){const t=P2.t,c=e&&e.code,s=e&&e.server;
+  if(s=='offline')return t('ইন্টারনেট সংযোগ নেই।','You are offline.');
+  if(s=='blocked')return t('এআই সেবায় সংযোগ করা যায়নি: সার্ভার চালু আছে, কিন্তু ব্রাউজার অনুরোধটি আটকেছে। Shield বা ad blocker বন্ধ করে দেখুন।','Could not reach the AI service: the server is up, but the browser blocked the request. Try turning off your shield or ad blocker.');
+  if(s=='provider_auth')return t('সার্ভারের AI key গ্রহণ করা হচ্ছে না।','The AI provider rejected the server key.');
+  if(s=='provider_model')return t('সার্ভারে সেট করা AI মডেলটি পাওয়া যাচ্ছে না।','The AI model set on the server was not found.');
+  if(s=='stream_cut')return t('অনুবাদ মাঝপথে থেমে গেছে। আবার চেষ্টা করুন।','The answer was interrupted part way. Please try again.');
+  if(s=='bad_stream')return t('সার্ভারের উত্তর পড়া যায়নি। আবার চেষ্টা করুন।','The server reply could not be read. Please try again.');
   if(c=='rate_limited')return t('অনেক বেশি অনুরোধ হয়েছে। '+(e.retryAfter?e.retryAfter+' সেকেন্ড পরে':'একটু পরে')+' আবার চেষ্টা করুন।','Too many requests. Please try again '+(e.retryAfter?'in '+e.retryAfter+' seconds':'in a moment')+'.');
   if(c=='bad_request')return t('অনুরোধটি গ্রহণ করা যায়নি: ','The request was not accepted: ')+tnE(e.message||'');
   if(c=='forbidden')return t('এই সেবা ব্যবহারের অনুমতি নেই।','You are not allowed to use this service.');
