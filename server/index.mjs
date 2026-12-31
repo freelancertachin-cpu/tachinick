@@ -58,10 +58,10 @@ export function createServer(env, fetchFn = fetch) {
         res.writeHead(out.status, h);
         const reader = out.body.getReader(), stop = () => { reader.cancel().catch(() => {}); };
         res.once('close', stop);
-        let last = '';
-        for (;;) { const { value, done } = await reader.read(); if (done || res.destroyed) break; last = Buffer.from(value).toString(); res.write(value); }
+        let last = '', first = 0;
+        for (;;) { const { value, done } = await reader.read(); if (done || res.destroyed) break; if (!first) first = Date.now() - started; last = Buffer.from(value).toString(); res.write(value); }
         const code = (last.match(/"error":\{"code":"([a-z_]+)"/) || [])[1];
-        note(out.status, h['x-request-id'], last.includes('"done":true') ? ' stream=done' : code ? ' stream=failed code=' + code : ' stream=cancelled');
+        note(out.status, h['x-request-id'], ' first=' + first + 'ms' + (last.includes('"done":true') ? ' stream=done' : code ? ' stream=failed code=' + code : ' stream=cancelled'));
         res.off('close', stop);
         return res.end();
       }
