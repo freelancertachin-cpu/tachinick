@@ -25,7 +25,7 @@ export class ApiError extends Error { constructor(status, code, message, extra) 
 /* ---------- helpers ---------- */
 const baseHeaders = (origin) => {
   const h = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', vary: 'Origin' };
-  if (origin && ORIGINS.has(origin)) { h['access-control-allow-origin'] = origin; h['access-control-allow-methods'] = 'GET, POST, OPTIONS'; h['access-control-allow-headers'] = 'Content-Type, Authorization'; h['access-control-max-age'] = '86400'; h['access-control-expose-headers'] = 'Retry-After'; }
+  if (origin && ORIGINS.has(origin)) { h['access-control-allow-origin'] = origin; h['access-control-allow-methods'] = 'GET, POST, OPTIONS'; h['access-control-allow-headers'] = 'Content-Type, Authorization'; h['access-control-max-age'] = '86400'; h['access-control-expose-headers'] = 'Retry-After, X-Request-Id'; }
   return h;
 };
 const send = (body, status, origin, extra) => new Response(JSON.stringify(body), { status, headers: { ...baseHeaders(origin), ...(extra || {}) } });
@@ -173,10 +173,12 @@ async function geminiFetch(env, spec, fetchFn, method, signal) {
   if (!r.ok) {
     /* status codes only: never the key, the prompt or the provider's free-text message */
     let x; try { x = (await r.clone().json()).error; } catch { x = null; }
-    console.warn('gemini_error', r.status, String((x && x.status) || ''), String((x && x.details && x.details.find((d) => d.reason) || {}).reason || ''), env.GEMINI_MODEL);
+    const reason = String((x && x.details && x.details.find((d) => d.reason) || {}).reason || '');
+    console.warn('gemini_error', r.status, String((x && x.status) || ''), reason, env.GEMINI_MODEL);
+    if (reason === 'API_KEY_INVALID' || r.status === 401 || r.status === 403) throw new ApiError(503, 'provider_auth', 'The AI provider rejected the server key.');
+    if (r.status === 404) throw new ApiError(502, 'provider_model', 'The configured AI model was not found.');
   }
   if (r.status === 429) throw new ApiError(429, 'rate_limited', 'The AI provider is rate limiting requests.', { retryAfter: Number(r.headers.get('retry-after')) || 30 });
-  if (r.status === 401 || r.status === 403) throw new ApiError(503, 'not_configured', 'The AI provider rejected the server configuration.');
   if (!r.ok) throw new ApiError(502, 'bad_upstream', 'The AI provider returned an error.');
   return r;
 }
@@ -194,7 +196,7 @@ async function gemini(env, spec, fetchFn) {
 
 /* Translation as Server-Sent Events: {delta} pieces, then {done,text}; a failure after the stream has started is {error}.
    Failures before the first byte are ordinary JSON errors. Cancelling the stream (the browser gave up) stops the provider call. */
-async function translateStream(env, input, fetchFn) {
+async function translateStream(env, input, fetchFn, rid) {
   const spec = buildTranslate(input), ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
   let r;
   try { r = await geminiFetch(env, spec, fetchFn, ':streamGenerateContent?alt=sse', ctl.signal); }
@@ -232,7 +234,7 @@ async function translateStream(env, input, fetchFn) {
         emit({ done: true, text: full.trim() });
       } catch (e) {
         const known = e instanceof ApiError;
-        try { emit({ error: { code: known ? e.code : 'upstream_timeout', message: known ? e.message : 'The AI provider did not finish in time.' } }); } catch {}
+        try { emit({ error: { code: known ? e.code : 'upstream_timeout', message: known ? e.message : 'The AI provider did not finish in time.' }, requestId: rid }); } catch {}
         ctl.abort();
       }
       clearTimeout(timer);
@@ -349,7 +351,12 @@ export const featureFlags = (env) => {
   return { translator: ai, writer: ai, hashtags: ai, application: ai, imagetext: ai, website: ai, bgremove: base && !!env.CLEARBACKDROP_API_KEY };
 };
 export async function handle(req, env, fetchFn = fetch) {
-  const u = new URL(req.url), origin = req.headers.get('origin') || '', rid = requestId();
+  const rid = requestId(), res = await route(req, env, fetchFn, rid);
+  res.headers.set('x-request-id', rid); /* lets an error on screen be matched with a server log line */
+  return res;
+}
+async function route(req, env, fetchFn, rid) {
+  const u = new URL(req.url), origin = req.headers.get('origin') || '';
   const known = u.pathname === '/' || u.pathname === '/api/status' || ROUTES[u.pathname];
   if (req.method === 'OPTIONS') {
     if (origin && !ORIGINS.has(origin)) return new Response(null, { status: 403 });
@@ -388,7 +395,7 @@ export async function handle(req, env, fetchFn = fetch) {
     if (v1 && body.feature !== undefined && body.feature !== feature) throw new ApiError(400, 'invalid_input', 'feature does not match the endpoint.');
     const input = v1 ? body.input : body;
     if (feature === 'translator' && v1 && (req.headers.get('accept') || '').includes('text/event-stream')) {
-      const stream = await translateStream(env, input, fetchFn);
+      const stream = await translateStream(env, input, fetchFn, rid);
       return new Response(stream, { status: 200, headers: { ...baseHeaders(origin), 'content-type': 'text/event-stream; charset=utf-8', 'x-accel-buffering': 'no' } });
     }
     let data;

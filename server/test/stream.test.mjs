@@ -74,3 +74,13 @@ test('node server forwards each piece before the provider has finished', async (
     assert.equal(events(rest).at(-1).text, 'one two');
   } finally { server.closeAllConnections(); server.close(); }
 });
+
+test('errors carry a request id and say when the key or the model is the problem', async () => {
+  const bad = async (status, body) => handle(await request('application/json'), env, mockOf(() => new Response(JSON.stringify(body), { status }), []));
+  const key = await bad(400, { error: { status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } });
+  const j = await key.json();
+  assert.equal(j.error.code, 'provider_auth');
+  assert.equal(key.headers.get('x-request-id'), j.requestId);
+  assert.match(key.headers.get('access-control-expose-headers'), /X-Request-Id/);
+  assert.equal((await (await bad(404, { error: { status: 'NOT_FOUND' } })).json()).error.code, 'provider_model');
+});
