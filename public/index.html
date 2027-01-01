@@ -787,10 +787,10 @@ terms:['ব্যবহারের শর্তাবলি','TachiNick ব্�
 let favs=vList(jget('tn_f'),300,500);
 const toast=m=>{const t=$('#ts');t.textContent=m;const bad=/যায়নি|ব্যর্থ|could not|couldn't|failed/i.test(m),good=!bad&&/কপি হয়েছে|copied|পেস্ট হয়েছে|pasted|ডাউনলোড শুরু|download started/i.test(m);t.classList.toggle('ok',good);t.classList.toggle('bad',bad);t.classList.add('on');if(good&&/কপি|copied/i.test(m))tnTick();clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),bad?3200:1600)};
 /* the button that was last pressed shows a tick for a moment after a successful copy */
-let tnBtn=null;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[data-c],[role=button]');if(b)tnBtn=b},true);
+let tnBtn=null,tnTaps=1;document.addEventListener('click',e=>{tnTaps=e.detail||1;const b=e.target.closest&&e.target.closest('button,[data-c],[role=button]');if(b)tnBtn=b},true);
 function tnTick(){const b=tnBtn;if(!b||!b.isConnected)return;if(getComputedStyle(b).position==='static')b.style.position='relative';b.classList.remove('tn-ticked');void b.offsetWidth;b.classList.add('tn-ticked');clearTimeout(b._tick);b._tick=setTimeout(()=>b.classList.remove('tn-ticked'),1300)}
 /* a double tap must not save the same file twice */
-let tnLastSave='';function tnOnce(n,size){const k=n+'|'+size;if(k===tnLastSave)return false;tnLastSave=k;setTimeout(()=>{if(tnLastSave===k)tnLastSave=''},500);return true}
+let tnLastSave='',tnSavedAt=0;function tnOnce(n,size){const k=n+'|'+size,now=Date.now(),again=tnTaps>1&&k===tnLastSave&&now-tnSavedAt<1500;tnLastSave=k;tnSavedAt=now;return!again}
 /* upload card around every visible file input; the real input covers it, so the phone picker, keyboard and drag-and-drop keep working */
 const TNUP={imfile:8,bgfile:8,sf:5,aprofphoto:3,avf:2,vcav:2,lbav:0,'t4-file':0,'t4-files':0,'t4-imp':0};
 function tnUp(i){if(i.hidden||i.dataset.tnup)return;i.dataset.tnup=1;const both=(bn,en)=>`<span class="l-bn">${bn}</span><span class="l-en">${en}</span>`,types=[...new Set((i.accept||'').split(',').map(x=>x.trim().replace(/^(image|application)\//,'').replace(/^\./,'').toUpperCase()).map(x=>x==='JPEG'?'JPG':x==='*'?'':x).filter(Boolean))].join(', '),max=TNUP[i.id]||0;
@@ -1993,7 +1993,7 @@ const apiProvider={name:'api',live:true,async run(f,input,opts){const cfg=TN_FEA
  if(r.ok&&opts&&opts.onDelta&&/^text\/event-stream/.test(r.headers.get('Content-Type')||'')){try{return await tnStream(r,opts.onDelta)}catch(e){if(opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');if(e instanceof TnApiError){e.rid=e.rid||rid;throw e}throw Object.assign(new TnApiError(timedOut?'timeout':'unavailable',String(e&&e.message||e)),{server:e instanceof SyntaxError?'bad_stream':'stream_cut',rid})}finally{clearTimeout(to)}}
  clearTimeout(to);const ra=+r.headers.get('Retry-After')||0;let j=null;try{j=await r.json()}catch(e){}
  const sc=j&&j.error&&j.error.code,fail=(c,m,st)=>Object.assign(new TnApiError(c,m,st),{server:sc,rid:rid||(j&&j.requestId)||''});
- if(r.status==429)throw Object.assign(new TnApiError('rate_limited','Too many requests',429,ra),{rid});if(r.status==400||r.status==413||r.status==415||r.status==422)throw new TnApiError('bad_request',(j&&j.error&&j.error.message)||'Bad request',r.status);if(r.status==401)throw new TnApiError('auth_required','Sign in required',401);if(r.status==403)throw new TnApiError('forbidden','Not allowed',r.status);
+ if(r.status==429)throw Object.assign(new TnApiError('rate_limited','Too many requests',429,ra),{rid,server:sc});if(r.status==400||r.status==413||r.status==415||r.status==422)throw new TnApiError('bad_request',(j&&j.error&&j.error.message)||'Bad request',r.status);if(r.status==401)throw new TnApiError('auth_required','Sign in required',401);if(r.status==403)throw new TnApiError('forbidden','Not allowed',r.status);
  if(r.status==404||r.status==405||r.status==501||r.status==503)throw fail('unavailable','Service unavailable',r.status);if(!r.ok)throw fail('unavailable','Server error',r.status);
  if(!j||j.ok!==true||typeof j.data!=='object'||j.data===null)throw new TnApiError('bad_response','Unexpected response shape',r.status);return{data:j.data,provider:String(j.provider||'api'),live:true}}};
 /* reads the translation event stream; a server without streaming answers with ordinary JSON and never gets here */
@@ -2399,6 +2399,7 @@ const AI={
   if(s=='provider_model')return t('সার্ভারে সেট করা AI মডেলটি পাওয়া যাচ্ছে না।','The AI model set on the server was not found.');
   if(s=='stream_cut')return t('অনুবাদ মাঝপথে থেমে গেছে। আবার চেষ্টা করুন।','The answer was interrupted part way. Please try again.');
   if(s=='bad_stream')return t('সার্ভারের উত্তর পড়া যায়নি। আবার চেষ্টা করুন।','The server reply could not be read. Please try again.');
+  if(s=='quota_exceeded')return t('আজকের AI ব্যবহারের সীমা শেষ। পরে আবার চেষ্টা করুন।','The AI daily limit has been reached. Please try again later.');
   if(c=='rate_limited')return t('অনেক বেশি অনুরোধ হয়েছে। '+(e.retryAfter?e.retryAfter+' সেকেন্ড পরে':'একটু পরে')+' আবার চেষ্টা করুন।','Too many requests. Please try again '+(e.retryAfter?'in '+e.retryAfter+' seconds':'in a moment')+'.');
   if(c=='bad_request')return t('অনুরোধটি গ্রহণ করা যায়নি: ','The request was not accepted: ')+tnE(e.message||'');
   if(c=='forbidden')return t('এই সেবা ব্যবহারের অনুমতি নেই।','You are not allowed to use this service.');

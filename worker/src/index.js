@@ -166,10 +166,17 @@ export function cleanHashtags(list, count) {
 async function geminiFetch(env, spec, fetchFn, method, signal) {
   const body = { systemInstruction: { parts: [{ text: spec.sys }] }, contents: [{ role: 'user', parts: [...(spec.parts || []), { text: spec.user }] }], generationConfig: { maxOutputTokens: 8192 } };
   if (spec.json) body.generationConfig.responseMimeType = 'application/json';
-  let r;
-  try {
-    r = await fetchFn('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(env.GEMINI_MODEL) + method, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(body), signal });
+  const call = async () => {
+    try {
+      return await fetchFn('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(env.GEMINI_MODEL) + method, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(body), signal });
   } catch (e) { throw new ApiError(504, 'upstream_timeout', 'The AI provider did not answer in time.'); }
+  };
+  let r = await call();
+  /* one quiet second try when the provider itself hiccups; nothing has been sent to the browser yet */
+  if (r.status === 500 || r.status === 502 || r.status === 503) {
+    await new Promise((ok) => setTimeout(ok, 400));
+    if (!(signal && signal.aborted)) r = await call();
+  }
   if (!r.ok) {
     /* status codes only: never the key, the prompt or the provider's free-text message */
     let x; try { x = (await r.clone().json()).error; } catch { x = null; }
@@ -178,7 +185,12 @@ async function geminiFetch(env, spec, fetchFn, method, signal) {
     if (reason === 'API_KEY_INVALID' || r.status === 401 || r.status === 403) throw new ApiError(503, 'provider_auth', 'The AI provider rejected the server key.');
     if (r.status === 404) throw new ApiError(502, 'provider_model', 'The configured AI model was not found.');
   }
-  if (r.status === 429) throw new ApiError(429, 'rate_limited', 'The AI provider is rate limiting requests.', { retryAfter: Number(r.headers.get('retry-after')) || 30 });
+  if (r.status === 429) {
+    let body = ''; try { body = await r.clone().text(); } catch {}
+    const retryAfter = Number(r.headers.get('retry-after')) || 30;
+    if (/PerDay/i.test(body)) throw new ApiError(429, 'quota_exceeded', "The AI provider's daily quota is used up.", { retryAfter });
+    throw new ApiError(429, 'rate_limited', 'The AI provider is rate limiting requests.', { retryAfter });
+  }
   if (!r.ok) throw new ApiError(502, 'bad_upstream', 'The AI provider returned an error.');
   return r;
 }
