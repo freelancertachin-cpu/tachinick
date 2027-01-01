@@ -12,6 +12,8 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  await go('home');
  const r=await pg.evaluate(async()=>{const btn=document.createElement('button');btn.id='zz';btn.textContent='Copy';btn.onclick=()=>toast('কপি হয়েছে');document.body.appendChild(btn);btn.click();
   const a={tick:btn.classList.contains('tn-ticked'),ok:$('#ts').classList.contains('ok')};toast('কপি করা যায়নি');a.bad=$('#ts').classList.contains('bad');
-  await new Promise(x=>setTimeout(x,1500));a.back=!btn.classList.contains('tn-ticked');a.once=[tnOnce('a.png',5),tnOnce('a.png',5),tnOnce('b.png',5)];return a});
- ok('a successful copy ticks the button and the toast',r.tick&&r.ok,r);ok('the tick goes away again',r.back);ok('a failed copy is shown as a failure',r.bad);ok('the same file is not saved twice in a row',r.once.join()==='true,false,true',r.once);
+  await new Promise(x=>setTimeout(x,1500));a.back=!btn.classList.contains('tn-ticked');let n=0;const real=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){this.download?n++:real.call(this)};
+  const save=()=>P2.dl(new Blob(['abc']),'a.txt');const d=document.createElement('button');d.onclick=save;document.body.appendChild(d);
+  const tap=k=>d.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:k}));tap(1);tap(2);a.double=n;tap(1);a.again=n;HTMLAnchorElement.prototype.click=real;return a});
+ ok('a successful copy ticks the button and the toast',r.tick&&r.ok,r);ok('the tick goes away again',r.back);ok('a failed copy is shown as a failure',r.bad);ok('a double tap saves the file once',r.double===1,r);ok('tapping again on purpose saves it again',r.again===2,r);
  await b.close();done(errs)})();

@@ -259,3 +259,13 @@ test('application: signed-in only, facts stay data, placeholder rule in prompt, 
   assert.match(prompt, /Never invent/); assert.match(prompt, /square brackets/); assert.match(prompt, /<data>\n৩ দিনের ছুটি চাই\n--- reference draft ---\ndraft\n<\/data>/);
   assert.equal((await call('/api/ai/application', { body: v1('application', { text: '  ' }) })).r.status, 400);
 });
+
+test('a passing provider 503 is retried once and then answered; a daily quota is named as such', async () => {
+  reset(); let n = 0;
+  upstream = async () => (++n === 1 ? new Response('{}', { status: 503 }) : new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'ok' }] }, finishReason: 'STOP' }] }), { status: 200 }));
+  const a = await call('/api/ai/write', { body: v1('writer', { text: 'abc' }) }); assert.equal(a.r.status, 200); assert.equal(n, 2);
+  reset(); n = 0; upstream = async () => { n++; return new Response('{}', { status: 500 }); };
+  assert.equal((await call('/api/ai/write', { body: v1('writer', { text: 'abc' }) })).r.status, 502); assert.equal(n, 2);
+  reset(); n = 0; upstream = async () => { n++; return new Response('{"error":{"details":[{"violations":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel"}]}]}}', { status: 429 }); };
+  const q = await call('/api/ai/write', { body: v1('writer', { text: 'abc' }) }); assert.equal(q.j.error.code, 'quota_exceeded'); assert.equal(n, 1);
+});
