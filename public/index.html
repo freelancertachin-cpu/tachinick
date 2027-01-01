@@ -49,6 +49,26 @@ footer{background:#0E1A5C;color:#fff;padding:52px 0 26px;margin-top:auto}.fg{dis
 footer img{height:28px;margin-bottom:12px}footer h2{margin:0 0 12px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#9fb0ff}footer button{display:block;border:0;background:none;color:#ffffffcc;padding:4px 0;font-size:15px;text-align:left}footer button:hover{color:#fff}footer p{color:#ffffffb0;font-size:14px;margin:0;max-width:300px}
 .cp{border-top:1px solid #ffffff22;margin-top:34px;padding-top:18px;font-size:13px;color:#ffffff90;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #ts{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:8px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:30}#ts.on{opacity:1;transform:translate(-50%,0)}
+#ts{max-width:calc(100vw - 32px);box-sizing:border-box;width:max-content}
+#ts.ok::before,#ts.bad::before{content:"";display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-3px;background:currentColor;-webkit-mask:var(--tick) center/contain no-repeat;mask:var(--tick) center/contain no-repeat}
+#ts.bad::before{-webkit-mask-image:var(--warn);mask-image:var(--warn)}
+:root{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E");--warn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M12 5v9M12 19v.1'/%3E%3C/svg%3E")}
+.tn-ticked::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--brand) ;-webkit-mask:var(--tick) center/20px no-repeat,linear-gradient(#0000,#0000);mask:var(--tick) center/20px no-repeat;animation:tnPop .28s ease-out;pointer-events:none}
+.tn-ticked>*{opacity:0}.tn-ticked{color:transparent!important}
+@keyframes tnPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.tnup{display:block;width:100%;margin:6px 0}
+.tr-drop:has(.tnup){border:0;padding:0;background:none}.tr-drop:has(.tnup)>:not(.tnup){display:none}
+.tnup-hit{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px;border:1.5px dashed var(--line);border-radius:12px;background:var(--card);color:var(--text);text-align:center;font-weight:500}
+.tnup-hit:hover,.tnup-hit:focus-within{border-color:var(--brand)}
+.tnup-hit:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+.tnup-hit input[type=file]{position:absolute!important;inset:0;width:100%!important;height:100%;opacity:0;cursor:pointer;margin:0;padding:0!important;border:0!important}
+.tnup-ic{color:var(--brand)}.tnup.has .tnup-ic{display:none}
+.tnup-b{min-height:40px;display:inline-flex;align-items:center;padding:0 18px;border-radius:8px;background:var(--brand);color:#fff;font-weight:700}
+.tnup-info{font-size:13px;color:var(--mut)}.tnup-name{font-size:13px;overflow-wrap:anywhere}
+.tnup.big .tnup-name{color:#B42318}[data-theme=dark] .tnup.big .tnup-name{color:#FDA29B}
+.tnup-th{max-width:120px;max-height:90px;border-radius:8px;object-fit:contain}
+.tnup .l-bn{display:none}html[lang=bn] .tnup .l-bn{display:inline}html[lang=bn] .tnup .l-en{display:none}
+@media(prefers-reduced-motion:reduce){.tn-ticked::after{animation:none}#ts{transition:none}}
 @media(max-width:820px){.nl{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:#1A33A8;padding:8px 20px 14px}.nl.open{display:flex}.bur{display:block}.g{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr;gap:20px}.fg{grid-template-columns:1fr 1fr}.hero{padding:60px 0 66px}}
 @media(max-width:520px){.g{grid-template-columns:1fr}.sb{flex-direction:column}.fg{grid-template-columns:1fr}}
 
@@ -346,7 +366,7 @@ const rerender=()=>{if(cur&&root&&root.isConnected)draw()};
 const field=(id,label,val,o={})=>`<label class="fl" for="t4-${id}">${label}${o.req?' <span aria-hidden="true">*</span>':''}${o.area?`<textarea id="t4-${id}" data-k="${id}" rows="${o.rows||4}" ${o.max?`maxlength="${o.max}"`:''} placeholder="${E(o.ph||'')}" ${o.req?'aria-required="true"':''}>${E(val)}</textarea>`:`<input id="t4-${id}" data-k="${id}" type="${o.type||'text'}" value="${E(val)}" ${o.max?`maxlength="${o.max}"`:''} ${o.min!=null?`min="${o.min}"`:''} placeholder="${E(o.ph||'')}" ${o.req?'aria-required="true"':''} autocomplete="off">`}</label>`;
 const chips=(name,opts,val)=>`<div class="t4chips" role="group">${opts.map(([v,l])=>`<button type="button" class="chip${v==val?' on':''}" aria-pressed="${v==val}" data-a="${name}" data-v="${v}">${l}</button>`).join('')}</div>`;
 const msg=(el,t,bad)=>{const m=el.querySelector('.t4msg');if(m){m.textContent=t||'';m.classList.toggle('bad',!!bad)}};
-const save=(blob,name)=>{const u=url(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>drop(u),10000)};
+const save=(blob,name)=>{if(typeof tnOnce==='function'){if(!tnOnce(name,blob.size))return;toast('ডাউনলোড শুরু হয়েছে')}const u=url(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>drop(u),10000)};
 const kb=n=>n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
 const safeName=s=>(String(s).replace(/\.[^.]*$/,'').replace(/[^\p{L}\p{M}\p{N} _-]+/gu,'').trim().slice(0,60))||'file';
 return{IDS,L,E,pages,open,draw,rerender,cleanup,url,drop,field,chips,msg,save,kb,safeName,get s(){return state},set s(v){state=v}};
@@ -765,7 +785,23 @@ mission:['আমাদের মিশন','নাম শুধু একটি 
 privacy:['প্রাইভেসি পলিসি','আপনার তথ্যের ওপর নিয়ন্ত্রণ আপনারই।',`<p class="mut">সর্বশেষ হালনাগাদ: অক্টোবর ২০২৬</p><h2 class="sh">কোন তথ্য কোথায় থাকে</h2><p>আপনি টুলে যা টাইপ করেন, তা ব্রাউজারেই প্রসেস হয়। সাইন ইন না করলে সেভ করা কোনো তথ্য আপনার ডিভাইসের বাইরে যায় না।</p><h2 class="sh">আপনার ডিভাইসে সেভ করা তথ্য</h2><p>ফেভারিট, হিস্ট্রি, আইডেন্টিটি কার্ড ও ব্র্যান্ড কিটের খসড়া, বায়ো স্টুডিওর পছন্দ এবং ভাষা ও থিমের সেটিং ব্রাউজারের লোকাল স্টোরেজে থাকে। ব্রাউজার ডেটা মুছলে এগুলো মুছে যায়।</p><h2 class="sh">সাইন ইন করলে</h2><p>অ্যাকাউন্ট তৈরি ও সাইন ইনের জন্য Google Firebase Authentication ব্যবহার হয়। Google দিয়ে সাইন ইন করলে আপনার নাম ও ইমেইল অ্যাকাউন্টে যুক্ত হয়। সাইন ইন করলে শুধু সেভ করা নাম, হিস্ট্রি, আইডেন্টিটি কার্ড ও ব্র্যান্ড কিটের খসড়া Google Cloud Firestore-এ আপনার অ্যাকাউন্টের অধীনে সংরক্ষিত হয়, যাতে অন্য ডিভাইসে পাওয়া যায়। বায়ো স্টুডিওর পছন্দ, ভাষা ও থিম সিঙ্ক হয় না।</p><h2 class="sh">সাইন আউট করলে</h2><p>সাইন আউট করলে এই ডিভাইসের ডেটা মুছে যায় না এবং ক্লাউডের কপিও থেকে যায়। ক্লাউডের ডেটা মুছতে চাইলে আমাদের সাথে যোগাযোগ করুন।</p><h2 class="sh">তৃতীয় পক্ষের সেবা</h2><p>ফন্টের জন্য Google Fonts লোড হয়। QR টুল খুললে একটি QR লাইব্রেরি cdnjs থেকে আসে। সাইন ইন করলে, বা এই ডিভাইসে আগে সাইন ইন করা থাকলে, Firebase-এর কোড Google-এর সার্ভার থেকে লোড হয়। এই অনুরোধগুলো আপনার ব্রাউজার থেকে সরাসরি যায়, তাই ওই সেবাগুলো আপনার আইপি ঠিকানা দেখতে পারে।</p><h2 class="sh">যোগাযোগ</h2><p>প্রাইভেসি নিয়ে প্রশ্ন থাকলে TACHIN-এর সাথে যোগাযোগ করুন।</p>`],
 terms:['ব্যবহারের শর্তাবলি','TachiNick ব্যবহারের আগে অনুগ্রহ করে পড়ুন।',`<h2 class="sh">ব্যবহার</h2><p>টুলগুলো ব্যক্তিগত ও বৈধ কাজে বিনামূল্যে ব্যবহার করা যাবে। অন্যের পরিচয় নকল বা প্রতারণামূলক কাজে ব্যবহার নিষিদ্ধ।</p><h2 class="sh">প্ল্যাটফর্মের নিয়ম</h2><p>তৈরি করা নাম কোনো অ্যাপ বা গেমে গ্রহণযোগ্য হবে কি না, তা সেই প্ল্যাটফর্মের নিয়মের ওপর নির্ভর করে।</p><h2 class="sh">দায়সীমা</h2><p>সেবাটি "যেমন আছে" ভিত্তিতে দেওয়া হয়। নির্দিষ্ট ফলাফলের নিশ্চয়তা আমরা দিই না।</p>`]};
 let favs=vList(jget('tn_f'),300,500);
-const toast=m=>{const t=$('#ts');t.textContent=m;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),1600)};
+const toast=m=>{const t=$('#ts');t.textContent=m;const bad=/যায়নি|ব্যর্থ|could not|couldn't|failed/i.test(m),good=!bad&&/কপি হয়েছে|copied|পেস্ট হয়েছে|pasted|ডাউনলোড শুরু|download started/i.test(m);t.classList.toggle('ok',good);t.classList.toggle('bad',bad);t.classList.add('on');if(good&&/কপি|copied/i.test(m))tnTick();clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),bad?3200:1600)};
+/* the button that was last pressed shows a tick for a moment after a successful copy */
+let tnBtn=null;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[data-c],[role=button]');if(b)tnBtn=b},true);
+function tnTick(){const b=tnBtn;if(!b||!b.isConnected)return;if(getComputedStyle(b).position==='static')b.style.position='relative';b.classList.remove('tn-ticked');void b.offsetWidth;b.classList.add('tn-ticked');clearTimeout(b._tick);b._tick=setTimeout(()=>b.classList.remove('tn-ticked'),1300)}
+/* a double tap must not save the same file twice */
+let tnLastSave='';function tnOnce(n,size){const k=n+'|'+size;if(k===tnLastSave)return false;tnLastSave=k;setTimeout(()=>{if(tnLastSave===k)tnLastSave=''},500);return true}
+/* upload card around every visible file input; the real input covers it, so the phone picker, keyboard and drag-and-drop keep working */
+const TNUP={imfile:8,bgfile:8,sf:5,aprofphoto:3,avf:2,vcav:2,lbav:0,'t4-file':0,'t4-files':0,'t4-imp':0};
+function tnUp(i){if(i.hidden||i.dataset.tnup)return;i.dataset.tnup=1;const both=(bn,en)=>`<span class="l-bn">${bn}</span><span class="l-en">${en}</span>`,types=[...new Set((i.accept||'').split(',').map(x=>x.trim().replace(/^(image|application)\//,'').replace(/^\./,'').toUpperCase()).map(x=>x==='JPEG'?'JPG':x==='*'?'':x).filter(Boolean))].join(', '),max=TNUP[i.id]||0;
+const box=document.createElement('span');box.className='tnup';box.setAttribute('translate','no');i.before(box);
+box.innerHTML=`<span class="tnup-hit"><img class="tnup-th" alt="" hidden><svg class="tnup-ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M4 15v4h16v-4"/></svg><span class="tnup-b">${i.multiple?both('ফাইল বেছে নিন','Choose files'):both('ফাইল বেছে নিন','Choose file')}</span><span class="tnup-info">${types}${max?(types?' · ':'')+both('সর্বোচ্চ '+max+' MB','up to '+max+' MB'):''}</span><span class="tnup-name" aria-live="polite"></span></span>`;
+box.firstChild.appendChild(i);
+const th=box.querySelector('.tnup-th'),name=box.querySelector('.tnup-name'),size=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(2)+' MB';
+i.addEventListener('change',()=>{const f=i.files&&i.files[0];if(th.src)URL.revokeObjectURL(th.src);th.hidden=true;th.removeAttribute('src');box.classList.toggle('has',!!f);if(!f){name.textContent='';return}
+const many=i.files.length>1,big=max&&f.size>max*1048576;name.textContent=many?i.files.length+' files':f.name+' · '+size(f.size);box.classList.toggle('big',!!big);
+box.querySelector('.tnup-b').innerHTML=both('ফাইল বদলান','Change file');if(!many&&/^image\/(png|jpeg|webp|gif)$/.test(f.type)){th.src=URL.createObjectURL(f);th.hidden=false}})}
+new MutationObserver(()=>{document.querySelectorAll('input[type=file]:not([data-tnup])').forEach(tnUp)}).observe(document.body,{childList:true,subtree:true});
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let seed='';
 const cards=ids=>`<div class="g tcg">${ids.map((k,i)=>{const c=IMC[k],im=IMG[k];return `<a href="#${k}" class="c t tc" data-go="${k}" style="--i:${i}">${im?`<div class="tm" style="--tb:${c.bg};--fit:${c.fit};--pos:${c.pos}"><img src="${im}" alt="" width="${c.w}" height="${c.h}" loading="lazy" decoding="async"></div>`:`<div class="tm nf"><div class="m">${T[k].m}</div></div>`}<div class="tb2"><b>${T[k].n}</b><span>${T[k].d}</span><em class="go">টুলটি খুলুন →</em></div></a>`}).join('')}</div>`;
@@ -1460,7 +1496,7 @@ $('#th').onclick=()=>{const n=eff()=='dark'?'light':'dark';document.documentElem
 const FONTS={sans:'system-ui,Arial,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'ui-monospace,Menlo,Consolas,monospace',round:'"Trebuchet MS",Verdana,sans-serif'};
 const TPL={gaming:{b1:'#0B1030',b2:'#3B2BD8',tx:'#FFFFFF',ac:'#FFD84D'},creator:{b1:'#7B2FF7',b2:'#E11D8F',tx:'#FFFFFF',ac:'#FFFFFF'},pro:{b1:'#0F2557',b2:'#2B4BDB',tx:'#FFFFFF',ac:'#E6B33C'},minimal:{b1:'#FFFFFF',b2:'#EEF1FB',tx:'#101A3D',ac:'#2B4BDB'}};
 const HEX=/^#[0-9a-f]{6}$/i,fn=t=>(t||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tachinick',cpn=t=>[...t].length;
-const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('ডাউনলোড শুরু হয়েছে')};
+const dl=(b,n)=>{if(!tnOnce(n,b.size))return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('ডাউনলোড শুরু হয়েছে')};
 const dlc=(cv,n)=>cv.toBlob(b=>b?dl(b,n):toast('এক্সপোর্ট ব্যর্থ হয়েছে'),'image/png');
 const cpy=t=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('কপি হয়েছে')).catch(()=>toast('কপি করা যায়নি'));
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]},ctr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
@@ -1922,7 +1958,7 @@ const P2={
  live(m){let e=document.getElementById('p2live');if(!e){e=document.createElement('div');e.id='p2live';e.className='p2sr';e.setAttribute('role','status');e.setAttribute('aria-live','polite');document.body.appendChild(e)}e.textContent='';setTimeout(()=>{e.textContent=m},30)},
  say(m){toast(m);P2.live(m)},
  async copy(t){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch(e){}try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return !!ok}catch(e){return false}},
- dl(b,n){const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)},
+ dl(b,n){if(!tnOnce(n,b.size))return;toast('ডাউনলোড শুরু হয়েছে');const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)},
  safeName:n=>(n||'file').replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{M}\p{N}._-]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,60)||'file',
  shell(cat,title,desc,body){const c=tnCat(cat);return`<div class="w pg p2"><div class="cr"><a href="#home" data-go="home">${U('home')}</a> / <a href="#tools" data-go="tools">${U('tools')}</a> / <a href="#cat-${cat}" data-go="cat-${cat}">${tT(c,'')}</a> / ${tnE(title)}</div><h1>${tnE(title)}</h1><p class="mut">${desc}</p>${body}</div>`},
  cur:null,
@@ -2560,7 +2596,7 @@ function translatorPage(){
   $('trswap').onclick=()=>{if(S.from=='auto')return;const o=S.out;[S.from,S.to]=[S.to,S.from];S.want=S.to;if(o)S.inp=o;reset();view();later(0)};
   $('trgo').onclick=()=>run();
   $('trclr').onclick=()=>{S.inp='';reset();view();$('tri').focus()};
-  $('trpaste').onclick=async()=>{try{const x=(await navigator.clipboard.readText()).slice(0,MAX());if(x){S.inp=x;$('tri').value=x;cnt();later(0)}}catch(e){$('tri').focus();toast(t('বাক্সে চেপে ধরে পেস্ট করুন।','Long-press the box and choose Paste.'))}};
+  $('trpaste').onclick=async()=>{try{const x=(await navigator.clipboard.readText()).slice(0,MAX());if(x){S.inp=x;$('tri').value=x;cnt();later(0);toast(t('পেস্ট হয়েছে।','Pasted.'))}else toast(t('ক্লিপবোর্ডে কোনো লেখা পাওয়া যায়নি।','Could not find any text in the clipboard.'))}catch(e){$('tri').focus();toast(t('বাক্সে চেপে ধরে পেস্ট করুন।','Long-press the box and choose Paste.'))}};
   $('trcopysrc').onclick=async()=>{if(S.inp)P2.say(await P2.copy(S.inp)?t('কপি হয়েছে।','Copied.'):t('কপি করা যায়নি।','Could not copy.'))};
   $('trdl').onclick=()=>{if(S.out)P2.dl(new Blob([S.out],{type:'text/plain;charset=utf-8'}),'translation.txt')};
   $('trcopy').onclick=async()=>{const ok=await P2.copy(S.out);const m=$('trmsg');m.textContent=ok?t('কপি হয়েছে।','Copied.'):t('কপি করা যায়নি। লেখাটি সিলেক্ট করে কপি করুন।','Could not copy. Select the text and copy it manually.');m.className='p2-msg'+(ok?'':' err');P2.live(m.textContent)}};
@@ -2661,7 +2697,7 @@ function hashtagsPage(){
   $('htclr').onclick=()=>{S.tok++;Object.assign(S,{text:'',tags:[],sel:null,gen:false,err:'',code:'',msg:'',variant:0,key:'',busy:false,touched:false,count:HT.PLAT[S.platform].n});view();$('htin').focus()};
   const ch=$('htchips');if(ch)ch.onclick=e=>{const b=e.target.closest('[data-hx]');if(!b)return;const h=S.tags[+b.dataset.hx];if(S.sel.has(h))S.sel.delete(h);else S.sel.add(h);b.setAttribute('aria-pressed',S.sel.has(h));selc();const c=$('htcopy');if(c)c.disabled=!S.sel.size};
   const all=$('htall');if(all){all.onclick=()=>{S.sel=new Set(S.tags);view()};$('htnone').onclick=()=>{S.sel=new Set();view()};
-   $('htcopy').onclick=async()=>{const txt=S.tags.filter(h=>S.sel.has(h)).join(' ');const ok=await P2.copy(txt);const m=$('htmsg');m.textContent=ok?t('কপি হয়েছে।','Copied.'):t('কপি করা যায়নি।','Could not copy.');m.className='p2-msg'+(ok?'':' err');P2.live(m.textContent)}}};
+   $('htcopy').onclick=async()=>{const txt=S.tags.filter(h=>S.sel.has(h)).join(' ');const ok=await P2.copy(txt);toast(ok?t('কপি হয়েছে।','Copied.'):t('কপি করা যায়নি।','Could not copy.'));const m=$('htmsg');m.textContent=ok?t('কপি হয়েছে।','Copied.'):t('কপি করা যায়নি।','Could not copy.');m.className='p2-msg'+(ok?'':' err');P2.live(m.textContent)}}};
  P2.mount('hashtags',view,()=>{S.tok++;S.busy=false});
 }
 /* ===== Background Remover (#bgremove): live API only (Worker -> ClearBackdrop). No local or demo result. ===== */
