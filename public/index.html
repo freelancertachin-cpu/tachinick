@@ -317,6 +317,7 @@ body.p3-pub #lbpublic .lb-page{min-height:100vh;box-sizing:border-box}
 .tr-scroll{overflow:auto;max-height:75vh;border:1px solid var(--line);border-radius:10px}.tr-stage{position:relative;width:100%;container-type:inline-size;direction:ltr}.tr-stage canvas{border:0;border-radius:0;cursor:default}
 .tr-layer{position:absolute;inset:0}.tr-layer[hidden]{display:none}.tr-blk{position:absolute;display:flex;flex-direction:column;justify-content:center;line-height:1.18;white-space:pre;font-family:'Noto Sans Bengali','Plus Jakarta Sans',system-ui,sans-serif;-webkit-user-select:text;user-select:text;cursor:text;border-radius:3px}
 .tr-blk:focus-visible{outline:2px solid var(--brand)}.tr-blk[aria-pressed=true]{outline:2px solid #2B4BDB;box-shadow:0 0 0 4px #2B4BDB55}
+.tr-pages{list-style:none;margin:8px 0;padding:0;max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px}.tr-page{margin:0!important;display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line)}.tr-page label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:44px}.tr-page span{display:grid;min-width:0}.tr-page b,.tr-page small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr-page small{color:var(--mut)}.tr-page em{font-style:normal;font-size:13px;color:var(--mut);text-align:right;max-width:40%}.tr-page.done em{color:var(--brand)}.tr-page.failed em{color:#B42318}[data-theme=dark] .tr-page.failed em{color:#FDA29B}.tr-all{display:inline-flex;align-items:center;gap:8px;min-height:44px}
 @media(max-width:640px){.tr-two .p2-ta{min-height:130px}.tr-dir{gap:4px}.tr-dir select{padding-left:8px!important;padding-right:4px!important}.tr-swap{width:40px}.tr-two{grid-template-columns:1fr}.tr-two>.p2-pane+.p2-pane{border-left:0;border-top:1px solid var(--line)}.tr-views{grid-template-columns:1fr}}
 .pji{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:10px;border:1px solid var(--line);margin-bottom:14px}
 /* first paint: the static text stays for search engines and no-JavaScript visitors only */
@@ -2516,32 +2517,93 @@ function trParse(src){
  return{doc,nodes,isHtml}}
 function trBatches(nodes){const out=[];let b=[],n=0,skipped=0;for(const x of nodes){if(x.core.length>3500){skipped++;continue}if(b.length&&(b.length>=60||n+x.core.length>3500)){out.push(b);b=[];n=0}b.push(x);n+=x.core.length}if(b.length)out.push(b);return{batches:out,skipped}}
 const trHtml=(doc,base)=>{const d=doc.cloneNode(true);if(base&&d.head){const b=d.createElement('base');b.href=base;d.head.prepend(b)}return'<!DOCTYPE html>\n'+d.documentElement.outerHTML};
+/* ----- whole-site helpers: same-origin links only, robots.txt respected, nothing is executed ----- */
+const TR_MAXPAGES=30,TR_MAXBATCH=15;
+function trNorm(href,base,origin){let u;try{u=new URL(href,base)}catch(e){return''}if(u.origin!==origin||!/^https?:$/.test(u.protocol)||u.username)return'';u.hash='';for(const k of [...u.searchParams.keys()])if(/^(utm_\w+|fbclid|gclid|msclkid|mc_cid|mc_eid|ref)$/i.test(k))u.searchParams.delete(k);
+ if(/\.(pdf|jpe?g|png|gif|webp|svg|ico|zip|rar|gz|mp4|mp3|apk|exe|css|js|json|xml|txt|docx?|xlsx?|pptx?)$/i.test(u.pathname)||/\/(log-?in|log-?out|sign-?in|sign-?out|sign-?up|register|cart|checkout|wp-admin)(\/|$)/i.test(u.pathname))return'';return u.href}
+function trLinks(html,page){const d=new DOMParser().parseFromString(html,'text/html'),origin=new URL(page).origin,base=d.querySelector('base[href]'),from=base?new URL(base.getAttribute('href'),page).href:page,out=[];
+ d.querySelectorAll('a[href]').forEach(a=>{const u=trNorm(a.getAttribute('href'),from,origin);if(u)out.push({url:u,name:a.textContent.replace(/\s+/g,' ').trim().slice(0,60)})});
+ const c=d.querySelector('link[rel~="canonical"][href]');return{links:out,title:(d.title||'').trim().slice(0,80),canonical:c?trNorm(c.getAttribute('href'),from,origin):''}}
+function trRobots(txt){const block=[],maps=[];let on=false,prevAgent=false;for(const line of String(txt).split(/\r?\n/)){const m=line.replace(/#.*/,'').match(/^\s*([a-z-]+)\s*:\s*(.*?)\s*$/i);if(!m)continue;const k=m[1].toLowerCase(),v=m[2];
+ if(k=='user-agent'){on=(prevAgent&&on)||v=='*'||/tachinick/i.test(v);prevAgent=true;continue}prevAgent=false;if(k=='sitemap')maps.push(v);else if(on&&k=='disallow'&&v)block.push(new RegExp('^'+v.replace(/[.+?^{}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\$$/,'(?![\\s\\S])')))}
+ return{maps,allows:u=>{const x=new URL(u);return!block.some(r=>r.test(x.pathname+x.search))}}}
+/* a plain stored ZIP, so several translated pages download as one file */
+function trZip(files){const enc=new TextEncoder(),tab=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0}),crc=b=>{let c=-1;for(const x of b)c=tab[(c^x)&255]^(c>>>8);return(c^-1)>>>0},parts=[],dir=[];let off=0;
+ const head=(n,f)=>{const a=new Uint8Array(n),v=new DataView(a.buffer);f((i,x)=>v.setUint16(i,x,true),(i,x)=>v.setUint32(i,x,true));return a};
+ for(const [name,text] of files){const nb=enc.encode(name),data=enc.encode(text),c=crc(data);
+  const local=head(30,(s,l)=>{l(0,0x04034b50);s(4,20);s(6,0x800);l(14,c);l(18,data.length);l(22,data.length);s(26,nb.length)});
+  dir.push(head(46,(s,l)=>{l(0,0x02014b50);s(4,20);s(6,20);s(8,0x800);l(16,c);l(20,data.length);l(24,data.length);s(28,nb.length);l(42,off)}),nb);parts.push(local,nb,data);off+=30+nb.length+data.length}
+ const size=dir.reduce((n,x)=>n+x.length,0);parts.push(...dir,head(22,(s,l)=>{l(0,0x06054b50);s(8,files.length);s(10,files.length);l(12,size);l(16,off)}));return new Blob(parts,{type:'application/zip'})}
 function trWeb(el,LN){
  const t=P2.t,st=TRX.web,tok=++TRX.tok;let run=0,out=null;
  el.innerHTML=`<div class="tr-dir" id="wblang"></div><label class="p2-l2" for="wburl">${t('ওয়েবসাইটের ঠিকানা','Website address')}<input type="url" id="wburl" inputmode="url" placeholder="https://example.com" value="${tnE(st.url)}"></label>
  <label class="p2-l2" for="wbsrc">${t('অথবা লেখা / HTML পেস্ট করুন','Or paste text / HTML')}<textarea id="wbsrc" class="p2-ta" style="min-height:140px" spellcheck="false">${tnE(st.src)}</textarea></label>
- <div class="p2-row"><button type="button" class="btn p2b" id="wbgo">${t('অনুবাদ করুন','Translate')}</button><button type="button" class="btn o p2b" id="wbclr">${t('সব মুছুন','Clear all')}</button></div><p id="wbmsg" class="p2-msg" role="status" aria-live="polite"></p><div id="wbsign"></div>
- <div id="wbres" hidden><div class="tr-bar"><button type="button" class="tr-act" id="wbdl">${tnx('down')}${t('HTML ডাউনলোড','Download HTML')}</button><button type="button" class="tr-act" id="wbcmp" aria-pressed="false">${t('মূলের সাথে তুলনা','Compare with original')}</button></div><iframe class="tr-frame" id="wbfr" sandbox="" referrerpolicy="no-referrer" title="${tnE(t('অনূদিত পাতার প্রিভিউ','Translated page preview'))}"></iframe></div>
+ <div class="p2-row"><button type="button" class="btn p2b" id="wbgo">${t('অনুবাদ করুন','Translate')}</button><button type="button" class="btn o p2b" id="wbfind">${t('সাইটের পেজ খুঁজুন','Find pages on this site')}</button><button type="button" class="btn o p2b" id="wbclr">${t('সব মুছুন','Clear all')}</button></div><p id="wbmsg" class="p2-msg" role="status" aria-live="polite"></p><div id="wbsign"></div>
+ <div id="wbsite" hidden><div class="tr-bar"><label class="tr-all"><input type="checkbox" id="wball" checked> ${t('সব বাছাই','Select all')}</label><span id="wbprog" class="tr-count" aria-live="polite"></span></div><ul id="wbpages" class="tr-pages" translate="no"></ul>
+ <div class="p2-row"><button type="button" class="btn p2b" id="wbsel">${t('বাছাই করা পেজ অনুবাদ','Translate selected pages')}</button><button type="button" class="btn o p2b" id="wbretry" hidden>${t('ব্যর্থগুলো আবার','Retry failed')}</button><button type="button" class="btn o p2b" id="wbstop" hidden>${t('থামান','Stop')}</button><button type="button" class="btn o p2b" id="wbzip" hidden>${t('সব ডাউনলোড (ZIP)','Download all (ZIP)')}</button></div></div>
+ <div id="wbres" hidden><div class="tr-bar"><button type="button" class="tr-act" id="wbdl">${tnx('down')}${t('HTML ডাউনলোড','Download HTML')}</button><button type="button" class="tr-act" id="wbcmp" aria-pressed="false">${t('মূলের সাথে তুলনা','Compare with original')}</button></div><p class="mut p2-s" id="wborig" hidden><a id="wbopen" target="_blank" rel="noopener noreferrer">${t('মূল ওয়েবসাইট খুলুন','Open the original website')}</a></p><iframe class="tr-frame" id="wbfr" sandbox="" referrerpolicy="no-referrer" title="${tnE(t('অনূদিত পাতার প্রিভিউ','Translated page preview'))}"></iframe></div>
  <p class="mut p2-s">${t('পাতার দৃশ্যমান লেখা Google Gemini-তে পাঠানো হয়। নিরাপত্তার জন্য সব script বাদ যায়, তাই কিছু পাতার চেহারা বদলাতে পারে।','Visible page text is sent to Google Gemini. Scripts are removed for safety, so some pages can look different.')}</p>`;
  const $=id=>el.querySelector('#'+id),msg=(m,bad)=>{$('wbmsg').textContent=m;$('wbmsg').className='p2-msg'+(bad?' err':'')};
- const stale=()=>{run++;out=null;$('wbres').hidden=true;$('wbgo').disabled=false;$('wbsign').innerHTML='';msg('')};
+ const stale=()=>{run++;out=null;pages=[];siteBusy=false;$('wbsite').hidden=true;$('wbfind').disabled=false;$('wbres').hidden=true;$('wbgo').disabled=false;$('wbsign').innerHTML='';msg('')};
  trLangBar($('wblang'),'wb',st,LN,stale);
  $('wburl').oninput=e=>{st.url=e.target.value;stale()};$('wbsrc').oninput=e=>{st.src=e.target.value;stale()};
  $('wbclr').onclick=()=>{st.url=st.src='';trWeb(el,LN)};
+ let pages=[],siteBusy=false;
+ const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
+ /* a long job meets the per-minute limit: wait as told and carry on */
+ const call=async(input,live)=>{for(let n=0;;n++){try{return await TN_API.run('website',input)}catch(e){if(!live()||n>=3||e.code!=='rate_limited'||e.server==='quota_exceeded')throw e;const s=Math.min(e.retryAfter||30,60);msg(t(`সার্ভারের সীমা পূর্ণ, ${s} সেকেন্ড অপেক্ষা করছি…`,`The request limit was reached, waiting ${s} seconds…`));await wait(s*1000);if(!live())throw e}}};
+ const translateSource=async(source,base,live,step)=>{const p=trParse(source),{batches,skipped}=trBatches(p.nodes),use=batches.slice(0,TR_MAXBATCH);if(!use.length)return null;
+  const orig=trHtml(p.doc,base);let done=0,failedParts=0,problem=null;
+  for(let k=0;k<use.length;k++){const b=use[k];if(!live())return null;step(k+1,use.length);
+   let ok=false;for(let a=0;a<2&&!ok;a++){try{const r=await call({segments:b.map(x=>x.core),from:st.from,to:st.to},live);if(!live())return null;r.data.translations.forEach((v,i)=>{if(b[i]&&String(v).trim())b[i].set(String(v))});ok=true;done++}
+    catch(e){problem=e;if(['auth_required','forbidden','rate_limited','aborted'].includes(e.code)||['provider_auth','provider_model','not_configured','quota_exceeded'].includes(e.server)||e.status==404){if(!done)throw e;k=use.length;break}}}
+   if(!ok)failedParts++;if(!done&&failedParts>=2)throw problem}
+  if(!done)throw problem;if(p.doc.documentElement){p.doc.documentElement.lang=st.to=='banglish'?'bn-Latn':st.to;if(st.to=='ar'||st.to=='ur')p.doc.documentElement.dir='rtl'}
+  const partial=done<batches.length||skipped>0;return{orig,html:trHtml(p.doc,''),shown:trHtml(p.doc,base),cmp:false,isHtml:p.isHtml,partial,problem:partial?problem:null,base}};
+ const show=o=>{out=o;o.cmp=false;$('wbfr').srcdoc=o.shown;$('wbres').hidden=false;$('wbcmp').setAttribute('aria-pressed','false');$('wborig').hidden=!o.base;if(o.base)$('wbopen').href=o.base};
+ const NAMES={found:t('পাওয়া গেছে','Discovered'),queued:t('অপেক্ষায়','Queued'),fetching:t('আনা হচ্ছে','Fetching'),extracting:t('লেখা বের হচ্ছে','Extracting'),translating:t('অনুবাদ হচ্ছে','Translating'),done:t('সম্পন্ন','Completed'),partial:t('আংশিক','Partly translated'),failed:t('ব্যর্থ','Failed'),skipped:t('বাদ পড়েছে','Skipped')};
+ const list=()=>{const ul=$('wbpages');ul.textContent='';pages.forEach((p,i)=>{const li=document.createElement('li');li.className='tr-page '+p.state;
+   li.innerHTML=`<label><input type="checkbox" data-pg="${i}"${p.pick?' checked':''}${siteBusy?' disabled':''}><span><b></b><small></small></span></label><em></em>${p.out?`<button type="button" class="tr-act" data-view="${i}">${t('দেখুন','View')}</button>`:''}`;
+   li.querySelector('b').textContent=p.name||new URL(p.url).pathname;li.querySelector('small').textContent=decodeURI(new URL(p.url).pathname+new URL(p.url).search);li.querySelector('em').textContent=NAMES[p.state]+(p.why?' · '+p.why:'');ul.appendChild(li)});
+  const ready=pages.filter(p=>p.out).length,bad=pages.filter(p=>p.state=='failed').length,total=pages.filter(p=>p.state!='found').length;
+  $('wbprog').textContent=total?t(`${ready}/${total} পেজ তৈরি`,`${ready} of ${total} pages ready`):t(`${pages.length} টি পেজ`,`${pages.length} pages`);
+  $('wbsel').disabled=siteBusy||!pages.some(p=>p.pick);$('wbretry').hidden=siteBusy||!bad;$('wbstop').hidden=!siteBusy;$('wbzip').hidden=siteBusy||ready<2;$('wbfind').disabled=$('wbgo').disabled=siteBusy};
+ const find=async()=>{const url=st.url.trim();if(!/^https?:\/\//i.test(url))return msg(t('সাইটের পুরো ঠিকানা দিন, http:// বা https:// সহ।','Enter the full site address, starting with http:// or https://'),1);
+  const mine=++run,live=()=>tok==TRX.tok&&mine==run&&el.isConnected;pages=[];$('wbsite').hidden=true;$('wbres').hidden=true;$('wbsign').innerHTML='';$('wbfind').disabled=true;msg(t('সাইটের পেজ খোঁজা হচ্ছে…','Looking for pages…'));
+  try{const first=await call({mode:'fetch',url},live);if(!live())return;const home=String(first.data.url||url),origin=new URL(home).origin,info=trLinks(String(first.data.html||''),home),seen=new Map();
+   const optional=async u=>{try{const r=await call({mode:'fetch',url:u},live);return String(r.data.html||'')}catch(e){return''}};
+   const rules=trRobots(await optional(origin+'/robots.txt'));
+   const add=(u,name)=>{if(!u||seen.size>=TR_MAXPAGES||!rules.allows(u))return;const key=u.replace(/\/(index\.(html?|php))?(\?|$)/,'$3');if(!seen.has(key))seen.set(key,{url:u,name:name||'',state:'found',pick:true,out:null,why:''})};
+   const start=info.canonical||trNorm(home,home,origin)||home;seen.set(start.replace(/\/(index\.(html?|php))?(\?|$)/,'$3'),{url:home,name:info.title,state:'found',pick:true,out:null,why:''});
+   info.links.forEach(l=>add(l.url,l.name));
+   const maps=[...new Set([...rules.maps,origin+'/sitemap.xml'])].filter(m=>m.startsWith(origin+'/')).slice(0,2);
+   for(const m of maps){if(!live()||seen.size>=TR_MAXPAGES)break;for(const x of (await optional(m)).matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi))add(trNorm(x[1].replace(/&amp;/g,'&'),origin,origin),'')}
+   if(!live())return;pages=[...seen.values()];$('wbsite').hidden=false;$('wball').checked=true;list();
+   msg(pages.length>1?t(`${pages.length} টি পেজ পাওয়া গেছে${seen.size>=TR_MAXPAGES?' (সর্বোচ্চ সীমা)':''}।`,`Found ${pages.length} pages${seen.size>=TR_MAXPAGES?' (the limit)':''}.`):t('শুধু এই পেজটি পাওয়া গেছে। যেসব সাইট script দিয়ে পেজ বানায়, সেগুলোর লিংক পড়া যায় না।','Only this page was found. Links cannot be read on sites that build their pages with scripts.'))}
+  catch(e){if(!live())return;msg(trErr(e),1);$('wbsign').innerHTML=AI.signin(e.code)}
+  $('wbfind').disabled=false};
+ const runPages=async which=>{if(siteBusy||!which.length)return;const mine=++run,live=()=>tok==TRX.tok&&mine==run&&el.isConnected;siteBusy=true;which.forEach(p=>{p.state='queued';p.why='';p.out=null});list();msg('');let stopAll=null;
+  for(const p of which){if(!live())return;if(stopAll){p.state='skipped';continue}
+   try{p.state='fetching';list();const r=await call({mode:'fetch',url:p.url},live);if(!live())return;const at=String(r.data.url||p.url);if(new URL(at).origin!==new URL(p.url).origin){p.state='skipped';p.why=t('অন্য সাইটে চলে গেছে','redirects to another site');list();continue}
+    p.state='extracting';list();const o=await translateSource(String(r.data.html||''),at,live,(k,n)=>{p.state='translating';p.why=k+'/'+n;list()});if(!live())return;p.why='';
+    if(!o){p.state='skipped';p.why=t('অনুবাদ করার লেখা নেই','no text to translate')}else{p.out=o;p.state=o.partial?'partial':'done';if(!p.name)p.name=trLinks(o.orig,at).title}}
+   catch(e){if(!live())return;p.state='failed';p.why=trErr(e);if(e.code==='auth_required'||e.code==='rate_limited'||e.server==='quota_exceeded'){stopAll=e;msg(trErr(e),1);$('wbsign').innerHTML=AI.signin(e.code)}}
+   list()}
+  siteBusy=false;list();const first=which.find(p=>p.out);if(first)show(first.out);if(!stopAll){const bad=which.filter(p=>p.state=='failed'||p.state=='partial').length;msg(bad?t('শেষ হয়েছে, তবে কিছু পেজ পুরো অনুবাদ হয়নি।','Finished, but some pages were not fully translated.'):t('অনুবাদ হয়েছে।','Translated.'),!!bad)}};
+ $('wbfind').onclick=find;$('wbsel').onclick=()=>runPages(pages.filter(p=>p.pick));$('wbretry').onclick=()=>runPages(pages.filter(p=>p.state=='failed'));
+ $('wbstop').onclick=()=>{run++;siteBusy=false;pages.forEach(p=>{if(['queued','fetching','extracting','translating'].includes(p.state)){p.state='skipped';p.why=''}});list();msg(t('থামানো হয়েছে।','Stopped.'))};
+ $('wball').onchange=e=>{pages.forEach(p=>p.pick=e.target.checked);list()};
+ $('wbpages').onchange=e=>{const i=e.target.dataset.pg;if(i!==undefined){pages[i].pick=e.target.checked;list()}};
+ $('wbpages').onclick=e=>{const b=e.target.closest('[data-view]');if(b){show(pages[b.dataset.view].out);$('wbres').scrollIntoView({block:'start',behavior:'smooth'})}};
+ $('wbzip').onclick=()=>{const used=new Set(),files=pages.filter(p=>p.out).map(p=>{let n=P2.safeName(decodeURI(new URL(p.url).pathname).replace(/^\/|\/$/g,'').replace(/\//g,'-')||'home'),k=n,i=2;while(used.has(k))k=n+'-'+i++;used.add(k);return[k+'.html',p.out.html]});P2.dl(trZip(files),'translated-site-'+st.to+'.zip')};
  $('wbgo').onclick=async()=>{const mine=++run,live=()=>tok==TRX.tok&&mine==run&&el.isConnected;out=null;$('wbres').hidden=true;$('wbsign').innerHTML='';
   let source=st.src.trim(),base='';const url=st.url.trim();if(!source&&!url)return msg(t('ঠিকানা দিন অথবা লেখা পেস্ট করুন।','Enter an address or paste some content.'),1);
   $('wbgo').disabled=true;
   try{if(!source){if(!/^https?:\/\//i.test(url))throw Object.assign(new Error(),{code:'bad_request',message:t('ঠিকানাটি http:// বা https:// দিয়ে শুরু করুন।','Start the address with http:// or https://')});
-     msg(t('পাতাটি আনা হচ্ছে… প্রথমবার এক মিনিট লাগতে পারে।','Fetching the page… the first time can take a minute.'));const r=await TN_API.run('website',{mode:'fetch',url});if(!live())return;source=String(r.data.html||'');base=String(r.data.url||url)}
-   const p=trParse(source),{batches,skipped}=trBatches(p.nodes),use=batches.slice(0,15);
-   if(!use.length){$('wbgo').disabled=false;return msg(t('অনুবাদ করার মতো লেখা পাওয়া যায়নি। কিছু সাইট লেখা script দিয়ে দেখায়; তখন লেখাটি পেস্ট করুন।','No text to translate was found. Some sites draw text with scripts; paste the text instead.'),1)}
-   const orig=trHtml(p.doc,base);let done=0,problem=null;
-   for(const b of use){if(!live())return;msg(t(`অনুবাদ হচ্ছে… ${done+1}/${use.length}`,`Translating… ${done+1}/${use.length}`));
-    try{const r=await TN_API.run('website',{segments:b.map(x=>x.core),from:st.from,to:st.to});if(!live())return;r.data.translations.forEach((v,i)=>{if(b[i]&&String(v).trim())b[i].set(String(v))});done++}
-    catch(e){if(!done)throw e;problem=e;break}}
-   if(!live())return;if(p.doc.documentElement){p.doc.documentElement.lang=st.to=='banglish'?'bn-Latn':st.to;if(st.to=='ar'||st.to=='ur')p.doc.documentElement.dir='rtl'}
-   out={orig,html:trHtml(p.doc,''),shown:trHtml(p.doc,base),cmp:false,isHtml:p.isHtml};$('wbfr').srcdoc=out.shown;$('wbres').hidden=false;$('wbcmp').setAttribute('aria-pressed','false');
-   const partial=problem||done<batches.length||skipped;msg(partial?t('আংশিক অনুবাদ: পাতার কিছু অংশ আগের ভাষাতেই আছে। ','Partly translated: some of the page is still in its original language. ')+(problem?trErr(problem):''):t('অনুবাদ হয়েছে।','Translated.'),!!problem)}
+     msg(t('পাতাটি আনা হচ্ছে… প্রথমবার এক মিনিট লাগতে পারে।','Fetching the page… the first time can take a minute.'));const r=await call({mode:'fetch',url},live);if(!live())return;source=String(r.data.html||'');base=String(r.data.url||url)}
+   const o=await translateSource(source,base,live,(k,n)=>msg(t(`অনুবাদ হচ্ছে… ${k}/${n}`,`Translating… ${k}/${n}`)));if(!live())return;
+   if(!o){$('wbgo').disabled=false;return msg(t('অনুবাদ করার মতো লেখা পাওয়া যায়নি। কিছু সাইট লেখা script দিয়ে দেখায়; তখন লেখাটি পেস্ট করুন।','No text to translate was found. Some sites draw text with scripts; paste the text instead.'),1)}
+   show(o);msg(o.partial?t('আংশিক অনুবাদ: পাতার কিছু অংশ আগের ভাষাতেই আছে। ','Partly translated: some of the page is still in its original language. ')+(o.problem?trErr(o.problem):''):t('অনুবাদ হয়েছে।','Translated.'),!!o.problem)}
   catch(e){if(!live())return;msg(trErr(e),1);$('wbsign').innerHTML=AI.signin(e.code)}
   $('wbgo').disabled=false};
  $('wbdl').onclick=()=>out&&P2.dl(new Blob([out.html],{type:'text/html;charset=utf-8'}),'translated-'+st.to+'.html');
