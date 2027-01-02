@@ -14,8 +14,19 @@ const SECURITY = { 'x-content-type-options': 'nosniff', 'cache-control': 'no-sto
    in-memory limiter is used (20 requests / 60 s per user and feature). It is per instance and resets on restart. */
 export const readEnv = (src) => ({
   GEMINI_API_KEY: src.GEMINI_API_KEY, GEMINI_MODEL: src.GEMINI_MODEL, FIREBASE_PROJECT_ID: src.FIREBASE_PROJECT_ID,
-  CLEARBACKDROP_API_KEY: src.CLEARBACKDROP_API_KEY, ALLOW_MEMORY_RATE_LIMIT: '1', fetchPage
+  CLEARBACKDROP_API_KEY: src.CLEARBACKDROP_API_KEY, ALLOW_MEMORY_RATE_LIMIT: '1', fetchPage,
+  ALLOW_GUEST_IMAGE: '1', GUEST_PER_MINUTE: src.GUEST_PER_MINUTE, GUEST_DAILY_PER_IP: src.GUEST_DAILY_PER_IP, GUEST_DAILY_TOTAL: src.GUEST_DAILY_TOTAL
 });
+
+/* On Render the request arrives through Cloudflare, which sets CF-Connecting-IP itself and refuses a client that sends it.
+   X-Forwarded-For is not used because a client can prepend anything to it. IPv6 users are grouped by their /64 network. */
+export function clientIp(req) {
+  const ip = String(req.headers['cf-connecting-ip'] || req.socket.remoteAddress || 'unknown').trim();
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [head, tail] = ip.split('::'), a = head ? head.split(':') : [], b = tail ? tail.split(':') : [];
+  const full = tail === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
+  return full.slice(0, 4).join(':');
+}
 
 const reply = (res, status, body, headers) => {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', ...SECURITY, ...headers });
@@ -51,7 +62,7 @@ export function createServer(env, fetchFn = fetch) {
       const hasBody = req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS';
       const cap = url.pathname === '/api/image/remove-background' || url.pathname === '/api/ai/translate-image' ? MAX_IMAGE_BODY : MAX_TEXT_BODY;
       const request = new Request(url, { method: req.method, headers, ...(hasBody ? { body: limitedBody(req, cap, state), duplex: 'half' } : {}) });
-      const out = await handle(request, env, fetchFn);
+      const out = await handle(request, { ...env, clientIp: clientIp(req) }, fetchFn);
       const h = Object.fromEntries(out.headers);
       /* streamed translation: forward each piece as it arrives, and stop the provider call if the browser goes away */
       if (out.body && String(h['content-type']).startsWith('text/event-stream')) {

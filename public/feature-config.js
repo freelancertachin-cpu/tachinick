@@ -1,6 +1,7 @@
 /* TachiNick feature configuration (safe to edit; contains NO secrets, keys or private credentials).
    All features here are live-only: an API error is shown as an error, never replaced by local or demo output.
-   Every live request carries the signed-in user's Firebase ID token (Authorization: Bearer ...). Keys live ONLY on the server.
+   A signed-in user's requests carry their Firebase ID token (Authorization: Bearer ...). Image translation also works
+   without an account (the server rate-limits guests); every other AI feature needs sign-in. Keys live ONLY on the server.
 
    RENDER_API_URL: leave '' to keep using the Cloudflare Worker. After the Render service is deployed and verified, put its
    real https address here, without a path (it looks like https://YOUR-SERVICE.onrender.com). */

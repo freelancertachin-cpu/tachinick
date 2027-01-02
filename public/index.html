@@ -1993,13 +1993,16 @@ class TnApiError extends Error{constructor(code,msg,status,retryAfter){super(msg
 /* rule-based generators that run entirely in the browser (e.g. username ideas); they are not AI and never stand in for the API */
 const TN_LOCAL={};
 const apiProvider={name:'api',live:true,async run(f,input,opts){const cfg=TN_FEATURES[f];if(!cfg)throw new TnApiError('unknown_feature',f);const ctl=new AbortController();let timedOut=false;const to=setTimeout(()=>{timedOut=true;ctl.abort()},cfg.timeoutMs);if(opts&&opts.signal){if(opts.signal.aborted)ctl.abort();else opts.signal.addEventListener('abort',()=>ctl.abort(),{once:true})}
- const tok=await tnAuth.token();if(!tok){clearTimeout(to);throw new TnApiError('auth_required','Sign in required')}
- let r;try{r=await tnFetch(tnUrl(cfg.endpoint),{method:'POST',headers:{'Content-Type':'application/json',Accept:opts&&opts.onDelta?'text/event-stream, application/json':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({feature:f,input}),signal:ctl.signal,credentials:'omit'})}catch(e){clearTimeout(to);if(opts&&opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');if(timedOut)throw new TnApiError('timeout','timeout');throw Object.assign(new TnApiError('unavailable',String(e&&e.message||e)),{server:await tnWhy(cfg.endpoint)})}
+ /* image translation works without an account: never wait long on, or depend on, sign-in for it */
+ const open=f=='imagetext';
+ let tok=await(open?Promise.race([tnAuth.token(),new Promise(ok=>setTimeout(ok,4000,null))]):tnAuth.token());if(!tok&&!open){clearTimeout(to);throw new TnApiError('auth_required','Sign in required')}
+ const send=()=>tnFetch(tnUrl(cfg.endpoint),{method:'POST',headers:Object.assign({'Content-Type':'application/json',Accept:opts&&opts.onDelta?'text/event-stream, application/json':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify({feature:f,input}),signal:ctl.signal,credentials:'omit'});
+ let r;try{r=await send();if(r.status==401&&open&&tok){tok=null;r=await send()}}catch(e){clearTimeout(to);if(opts&&opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');if(timedOut)throw new TnApiError('timeout','timeout');throw Object.assign(new TnApiError('unavailable',String(e&&e.message||e)),{server:await tnWhy(cfg.endpoint)})}
  const rid=r.headers.get('X-Request-Id')||'';
  if(r.ok&&opts&&opts.onDelta&&/^text\/event-stream/.test(r.headers.get('Content-Type')||'')){try{return await tnStream(r,opts.onDelta)}catch(e){if(opts.signal&&opts.signal.aborted)throw new TnApiError('aborted','aborted');if(e instanceof TnApiError){e.rid=e.rid||rid;throw e}throw Object.assign(new TnApiError(timedOut?'timeout':'unavailable',String(e&&e.message||e)),{server:e instanceof SyntaxError?'bad_stream':'stream_cut',rid})}finally{clearTimeout(to)}}
  clearTimeout(to);const ra=+r.headers.get('Retry-After')||0;let j=null;try{j=await r.json()}catch(e){}
- const sc=j&&j.error&&j.error.code,fail=(c,m,st)=>Object.assign(new TnApiError(c,m,st),{server:sc,rid:rid||(j&&j.requestId)||''});
- if(r.status==429)throw Object.assign(new TnApiError('rate_limited','Too many requests',429,ra),{rid,server:sc});if(r.status==400||r.status==413||r.status==415||r.status==422)throw new TnApiError('bad_request',(j&&j.error&&j.error.message)||'Bad request',r.status);if(r.status==401)throw new TnApiError('auth_required','Sign in required',401);if(r.status==403)throw new TnApiError('forbidden','Not allowed',r.status);
+ const sc=j&&j.error&&j.error.code,fail=(c,m,st,s)=>Object.assign(new TnApiError(c,m,st),{server:s||sc,rid:rid||(j&&j.requestId)||''});
+ if(r.status==429&&sc=='daily_limit')throw Object.assign(new TnApiError('daily_limit','Daily limit',429,ra),{rid,server:sc});if(!j&&(r.status==502||r.status==503||r.status==504))throw fail('unavailable','Gateway error',r.status,'waking');if(r.status==429)throw Object.assign(new TnApiError('rate_limited','Too many requests',429,ra),{rid,server:sc});if(r.status==400||r.status==413||r.status==415||r.status==422)throw new TnApiError('bad_request',(j&&j.error&&j.error.message)||'Bad request',r.status);if(r.status==401)throw new TnApiError('auth_required','Sign in required',401);if(r.status==403)throw new TnApiError('forbidden','Not allowed',r.status);
  if(r.status==404||r.status==405||r.status==501||r.status==503)throw fail('unavailable','Service unavailable',r.status);if(!r.ok)throw fail('unavailable','Server error',r.status);
  if(!j||j.ok!==true||typeof j.data!=='object'||j.data===null)throw new TnApiError('bad_response','Unexpected response shape',r.status);return{data:j.data,provider:String(j.provider||'api'),live:true}}};
 /* reads the translation event stream; a server without streaming answers with ordinary JSON and never gets here */
@@ -2012,7 +2015,7 @@ async function tnStream(r,onDelta){const rd=r.body.getReader(),dec=new TextDecod
  throw Object.assign(new TnApiError('unavailable','The translation stream ended early.'),{server:'stream_cut'})}
 /* a browser does not say why a request failed. If the server still answers a plain ping, something blocked the call (CORS, a shield or an extension). */
 async function tnWhy(ep){if(navigator.onLine===false)return'offline';const c=new AbortController(),to=setTimeout(()=>c.abort(),5000);try{await fetch(tnUrl(ep).replace(/\/api\/.*$/,'/health'),{mode:'no-cors',cache:'no-store',signal:c.signal});return'blocked'}catch(e){return'network'}finally{clearTimeout(to)}}
-async function tnFetch(u,init){try{return await fetch(u,init)}catch(e){if(init.signal.aborted||navigator.onLine===false||/remove-background/.test(u))throw e;await new Promise(ok=>setTimeout(ok,150));if(init.signal.aborted)throw e;return fetch(u,init)}}
+async function tnFetch(u,init){try{return await fetch(u,init)}catch(e){if(init.signal.aborted||navigator.onLine===false||/remove-background/.test(u))throw e;await new Promise(ok=>setTimeout(ok,/translate-image/.test(u)?3000:150));if(init.signal.aborted)throw e;return fetch(u,init)}}
 async function tnRun(f,input,opts){if(TN_FEATURES[f])return Object.assign(await apiProvider.run(f,input,opts),{mode:'api'});
  const fn=TN_LOCAL[f];if(!fn)throw new TnApiError('unknown_feature',f);return{data:await fn(input),provider:'local',live:false,mode:'local'}}
 window.TN_API={auth:tnAuth,run:tnRun,register:(f,fn)=>{TN_LOCAL[f]=fn},config:TN_FEATURES,Error:TnApiError};
@@ -2406,6 +2409,10 @@ const AI={
   if(s=='stream_cut')return t('অনুবাদ মাঝপথে থেমে গেছে। আবার চেষ্টা করুন।','The answer was interrupted part way. Please try again.');
   if(s=='bad_stream')return t('সার্ভারের উত্তর পড়া যায়নি। আবার চেষ্টা করুন।','The server reply could not be read. Please try again.');
   if(s=='quota_exceeded')return t('আজকের AI ব্যবহারের সীমা শেষ। পরে আবার চেষ্টা করুন।','The AI daily limit has been reached. Please try again later.');
+  if(c=='daily_limit')return t('আজকের ফ্রি ব্যবহারের সীমা শেষ। আগামীকাল আবার চেষ্টা করুন, অথবা সাইন ইন করে ব্যবহার করুন।','You have reached today\'s free limit. Try again tomorrow, or sign in to continue.');
+  if(s=='waking')return t('সার্ভার চালু হচ্ছে বা সাময়িকভাবে বন্ধ। এক মিনিট পরে আবার চেষ্টা করুন।','The server is starting or briefly unavailable. Please try again in a minute.');
+  if(s=='internal_error')return t('সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।','The server hit an error. Please try again.');
+  if(s=='network')return t('সার্ভারে পৌঁছানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।','The network request failed. Check your connection and try again.');
   if(c=='rate_limited')return t('অনেক বেশি অনুরোধ হয়েছে। '+(e.retryAfter?e.retryAfter+' সেকেন্ড পরে':'একটু পরে')+' আবার চেষ্টা করুন।','Too many requests. Please try again '+(e.retryAfter?'in '+e.retryAfter+' seconds':'in a moment')+'.');
   if(c=='bad_request')return t('অনুরোধটি গ্রহণ করা যায়নি: ','The request was not accepted: ')+tnE(e.message||'');
   if(c=='forbidden')return t('এই সেবা ব্যবহারের অনুমতি নেই।','You are not allowed to use this service.');
@@ -2417,7 +2424,7 @@ const AI={
   if(c=='unavailable')return t('এআই সেবায় সংযোগ করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।','Could not reach the AI service. Check your connection and try again.');
   return t('কিছু ভুল হয়েছে। আবার চেষ্টা করুন।','Something went wrong. Please try again.')},
  /* shared bits for the AI-only pages */
- signin:code=>code=='auth_required'?`<p><a class="btn o p2b" href="#login" data-go="login">${P2.t('সাইন ইন','Sign in')}</a></p>`:'',
+ signin:code=>code=='auth_required'||code=='daily_limit'?`<p><a class="btn o p2b" href="#login" data-go="login">${P2.t('সাইন ইন','Sign in')}</a></p>`:'',
  privacy:()=>`<p class="mut p2-s ai-priv" style="font-size:13px">${P2.t('আপনার লেখা আমাদের সার্ভার হয়ে Google Gemini-তে প্রক্রিয়া হয়। সংবেদনশীল তথ্য দেবেন না, আর ফলাফল প্রকাশের আগে যাচাই করুন।','Your text is processed by Google Gemini through our server. Do not enter sensitive information, and check the result before you publish it.')}</p>`,
  count:s=>{s=String(s||'');try{let n=0;for(const _ of new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s))n++;return n}catch(e){return[...s].length}}
 };
@@ -2508,7 +2515,9 @@ function trImage(el,LN){
   try{const r=await TN_API.run('imagetext',{mime:'image/jpeg',imageBase64:u.toDataURL('image/jpeg',.9).split(',')[1],from:st.from,to:st.to});if(!alive()||mine!=run)return;const blocks=(r.data.blocks||[]).filter(trValid);
    if(!blocks.length)msg(t('ছবিতে কোনো লেখা পাওয়া যায়নি।','No text was found in the image.'),1);
    else{try{await document.fonts.load("600 20px 'Noto Sans Bengali'",'বাংলা')}catch(e){}if(!alive()||mine!=run)return;const rtl=st.to=='ar'||st.to=='ur';res={blocks,out:document.createElement('canvas'),bg:document.createElement('canvas')};trRender(src,res.out,blocks,rtl);const laid=trRender(src,res.bg,blocks,rtl,true);trLayer($('imlayer'),laid,src.width,src.height,rtl);zoom(1);picked();paintOut();$('imf2').hidden=false;$('imact').hidden=false;$('imgo').textContent=t('আবার অনুবাদ','Translate again');msg(t('হয়ে গেছে। অনুবাদ মিলিয়ে নিন।','Done. Please check the translation.'))}}
-  catch(e){if(!alive()||mine!=run)return;msg(trErr(e),1);$('imsign').innerHTML=AI.signin(e.code)}
+  catch(e){if(!alive()||mine!=run)return;msg(trErr(e),1);$('imsign').innerHTML=AI.signin(e.code);
+   /* the picture stays loaded, so a temporary failure only needs one more tap */
+   if((e.code=='timeout'||e.code=='unavailable'||e.code=='rate_limited'||e.code=='bad_response')&&!/^(not_configured|provider_auth|provider_model|quota_exceeded)$/.test(e.server||'')){$('imsign').innerHTML=`<p><button type="button" class="btn o p2b" id="imretry">${t('আবার চেষ্টা করুন','Retry')}</button></p>`;$('imretry').onclick=go}}
   $('imgo').disabled=false};
  const paintOut=()=>{const c=$('imout'),from=showOrig?src:res.bg;$('imlayer').hidden=showOrig;c.width=from.width;c.height=from.height;c.getContext('2d').drawImage(from,0,0);trSelBar();$('imcap').textContent=showOrig?t('মূল ছবি (তুলনা)','Original (comparing)'):t('অনূদিত ছবি','Translated');$('imcmp').setAttribute('aria-pressed',showOrig)};
  let z=1;const zoom=v=>{z=Math.max(1,Math.min(4,v));$('imstage').style.width=z*100+'%';$('imzv').textContent=Math.round(z*100)+'%';$('imzo').disabled=z<=1;$('imzi').disabled=z>=4};
