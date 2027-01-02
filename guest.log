@@ -1,0 +1,7 @@
+response 502
+FAIL guest real translation to bn  [The AI service could not produce a proper answer. Try again or shorten the text. (ID: aacfe772)]
+FAIL the translation is in Bengali
+FAIL page.waitForEvent: Timeout 30000ms exceeded while waiting for event "download"
+=========================== logs ===========================
+waiting for event "download"
+============================================================
