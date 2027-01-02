@@ -304,7 +304,8 @@ async function imageText(input, env, fetchFn) {
   let raw = '', parsed, list;
   /* when the answer cannot be used, log only its shape (never the picture, the words or the key) */
   const shape = (why) => console.warn('imagetext_unusable', why, 'chars=' + raw.length, 'starts=' + JSON.stringify(raw.slice(0, 1)),
-    'keys=' + Object.keys((list && list[0]) || parsed || {}).filter((k) => /^[a-z_0-9]{1,20}$/i.test(k)).join(','), 'items=' + (Array.isArray(list) ? list.length : '-'));
+    'keys=' + Object.keys((list && list[0]) || parsed || {}).filter((k) => /^[a-z_0-9]{1,20}$/i.test(k)).join(','), 'items=' + (Array.isArray(list) ? list.length : '-'),
+    'boxes=' + JSON.stringify((Array.isArray(list) ? list : []).slice(0, 4).map((b) => [Array.isArray(b && b.box_2d) ? b.box_2d.slice(0, 5).map(Number) : typeof (b && b.box_2d), String((b && b.text) || '').length, String((b && b.translation) || '').length])));
   try {
     raw = await gemini(env, { sys: SYS, user, parts: [{ inlineData: { mimeType: mime, data: b64 } }], json: true, timeout: 50000 }, fetchFn);
     parsed = parseJson(raw);
