@@ -36,7 +36,7 @@ const safeLookup = (resolve) => (host, opts, cb) => resolve(host, { all: true },
 
 function get(u, resolve, signal) {
   return new Promise((ok, no) => {
-    const req = (u.protocol === 'https:' ? https : http).request(u, { method: 'GET', lookup: safeLookup(resolve), signal, agent: false, headers: { 'user-agent': 'TachiNick-Translator/1.0', accept: 'text/html,text/plain;q=0.8', 'accept-encoding': 'identity' } }, ok);
+    const req = (u.protocol === 'https:' ? https : http).request(u, { method: 'GET', lookup: safeLookup(resolve), signal, agent: false, headers: { 'user-agent': 'TachiNick-Translator/1.0', accept: 'text/html,text/plain;q=0.8,application/xml;q=0.5', 'accept-encoding': 'identity' } }, ok);
     req.on('error', (e) => no(e.code === 'EPRIVATE' ? refuse() : failed()));
     req.end();
   });
@@ -52,7 +52,7 @@ export async function fetchPage(raw, { resolve = dns.lookup } = {}) {
       continue;
     }
     const type = String(res.headers['content-type'] || '');
-    if (res.statusCode !== 200 || !/^(text\/html|application\/xhtml\+xml|text\/plain)/i.test(type)) { res.destroy(); throw failed(); }
+    if (res.statusCode !== 200 || !/^(text\/html|application\/xhtml\+xml|text\/plain|(application|text)\/xml)/i.test(type)) { res.destroy(); throw failed(); }
     const chunks = []; let size = 0;
     try {
       for await (const c of res) { size += c.length; if (size > MAX_BYTES) { res.destroy(); throw new ApiError(413, 'too_large', 'The page is larger than 1.5 MB.'); } chunks.push(c); }
