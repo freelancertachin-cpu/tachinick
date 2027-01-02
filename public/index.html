@@ -315,6 +315,7 @@ body.p3-pub #lbpublic .lb-page{min-height:100vh;box-sizing:border-box}
 .tr-frame{width:100%;height:60vh;border:1px solid var(--line);border-radius:12px;background:#fff}
 .tr-zb{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:13px;color:var(--mut)}.tr-zb .tr-act{min-width:44px;justify-content:center;font-size:20px}
 .tr-scroll{overflow:auto;max-height:75vh;border:1px solid var(--line);border-radius:10px}.tr-stage{position:relative;width:100%;container-type:inline-size;direction:ltr}.tr-stage canvas{border:0;border-radius:0;cursor:default}
+.tr-sel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:900;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px 0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font:inherit;font-weight:700;box-shadow:0 6px 20px #0003;cursor:pointer;white-space:nowrap;-webkit-user-select:none;user-select:none}.tr-sel[hidden]{display:none}.tr-sel img{border-radius:6px}
 .tr-layer{position:absolute;inset:0}.tr-layer[hidden]{display:none}.tr-blk{position:absolute;display:flex;flex-direction:column;justify-content:center;line-height:1.18;white-space:pre;font-family:'Noto Sans Bengali','Plus Jakarta Sans',system-ui,sans-serif;-webkit-user-select:text;user-select:text;cursor:text;border-radius:3px}
 .tr-blk:focus-visible{outline:2px solid var(--brand)}.tr-blk[aria-pressed=true]{outline:2px solid #2B4BDB;box-shadow:0 0 0 4px #2B4BDB55}
 .tr-pages{list-style:none;margin:8px 0;padding:0;max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px}.tr-page{margin:0!important;display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line)}.tr-page label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:44px}.tr-page span{display:grid;min-width:0}.tr-page b,.tr-page small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr-page small{color:var(--mut)}.tr-page em{font-style:normal;font-size:13px;color:var(--mut);text-align:right;max-width:40%}.tr-page.done em{color:var(--brand)}.tr-page.failed em{color:#B42318}[data-theme=dark] .tr-page.failed em{color:#FDA29B}.tr-all{display:inline-flex;align-items:center;gap:8px;min-height:44px}
@@ -2421,7 +2422,7 @@ const AI={
  count:s=>{s=String(s||'');try{let n=0;for(const _ of new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s))n++;return n}catch(e){return[...s].length}}
 };
 /* ===== Translator tabs: Text / Images / Websites ===== */
-const TRX={tab:'text',tok:0,img:{from:'auto',to:'bn'},web:{from:'auto',to:'bn',url:'',src:''},stop(){TRX.tok++;document.querySelectorAll('.tr-zoom').forEach(e=>e.remove())}};
+const TRX={tab:'text',tok:0,img:{from:'auto',to:'bn'},web:{from:'auto',to:'bn',url:'',src:''},stop(){TRX.tok++;document.querySelectorAll('.tr-zoom,.tr-sel').forEach(e=>e.remove())}};
 const trSelect=(id,v,LN)=>{const t=P2.t,src=id.endsWith('f');return`<label class="p2-l2" for="${id}">${src?t('থেকে','From'):t('ভাষা','To')}<select id="${id}">${Object.keys(LN).filter(k=>src||k!='auto').map(k=>`<option value="${k}"${v==k?' selected':''}>${LN[k]}</option>`).join('')}</select></label>`};
 const trTabs=()=>`<div class="tr-tabs" role="tablist">${[['text',P2.t('লেখা','Text')],['image',P2.t('ছবি','Images')],['web',P2.t('ওয়েবসাইট','Websites')]].map(([k,n])=>`<button type="button" role="tab" class="tr-tab" data-trtab="${k}" aria-selected="${TRX.tab==k}">${tnx(k)}${n}</button>`).join('')}</div>`;
 const trBindTabs=view=>document.querySelectorAll('[data-trtab]').forEach(b=>b.onclick=()=>{TRX.stop();TRX.tab=b.dataset.trtab;view()});
@@ -2468,6 +2469,23 @@ function trLayer(layer,laid,W,H,rtl){layer.textContent='';
   d.style.cssText=`left:${(r.x+r.w/2-bw/2)/W*100}%;top:${(r.y+r.h/2-bh/2)/H*100}%;width:${bw/W*100}%;height:${bh/H*100}%;font-size:${size/W*100}cqw;font-weight:${b.bold?700:500};text-align:${b.align};color:rgb(${fg});transform:rotate(${tilt}rad)`;
   const sp=document.createElement('span');sp.textContent=lines.join('\n');d.appendChild(sp);d._text=b.translation;layer.appendChild(d)}}
 const trValid=b=>b&&Array.isArray(b.box)&&b.box.length==4&&b.box.every(n=>Number.isFinite(n)&&n>=0&&n<=1000)&&b.box[2]>b.box[0]&&b.box[3]>b.box[1]&&typeof b.translation=='string'&&typeof b.text=='string';
+/* ----- "Translate" for text selected on a translated image; the phone's own selection menu is left as it is ----- */
+/* the picture wraps long lines for layout: give back the matching part of the real sentence, without those breaks */
+function trSlice(shown,real,from,to){const n=x=>x.replace(/\s/g,'').length,a=n(shown.slice(0,from)),b=n(shown.slice(0,to));let seen=0,i=-1,j=0;for(let k=0;k<real.length&&seen<b;k++)if(!/\s/.test(real[k])){if(seen===a)i=k;seen++;j=k+1}return i<0?'':real.slice(i,j)}
+function trSelected(layer){const sel=window.getSelection(),out=[];
+ if(sel&&sel.rangeCount&&!sel.isCollapsed){const r=sel.getRangeAt(0);for(const d of layer.querySelectorAll('.tr-blk')){const node=d.firstChild&&d.firstChild.firstChild;if(!node||!r.intersectsNode(node))continue;const len=node.length,
+   from=r.startContainer===node?r.startOffset:r.comparePoint(node,0)>=0?0:len,to=r.endContainer===node?r.endOffset:r.comparePoint(node,len)<=0?len:0,x=trSlice(node.data,d._text,from,to);if(x)out.push(x)}}
+ if(!out.length)layer.querySelectorAll('.tr-blk[aria-pressed=true]').forEach(d=>out.push(d._text));
+ return out.join('\n').trim()}
+let trSelText='';
+function trSelBar(){const layer=document.getElementById('imlayer');let b=document.querySelector('.tr-sel');const text=layer&&!layer.hidden?trSelected(layer):'';
+ if(!text){if(b)b.hidden=true;return}trSelText=text;
+ if(!b){b=document.createElement('button');b.type='button';b.className='tr-sel';b.setAttribute('translate','no');b.innerHTML='<img src="/assets/icon-192.png?v=2" alt="" width="22" height="22"><span></span>';
+  b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{const tab=document.querySelector('[data-trtab=text]'),panel=document.getElementById('trx');if(!tab||!panel)return toast(P2.t('অনুবাদ পেজ খোলা যায়নি।','Could not open the translator.'));
+   TRX.hand=trSelText;TRX.keep={el:panel,tok:TRX.tok,lang:document.documentElement.lang,y:scrollY};window.getSelection().removeAllRanges();tab.click()};document.body.appendChild(b)}
+ b.lastChild.textContent=P2.t('অনুবাদ করুন','Translate');b.hidden=false}
+/* a short delay lets a tap on the button land before the selection collapses */
+document.addEventListener('selectionchange',()=>{clearTimeout(trSelBar.t);trSelBar.t=setTimeout(trSelBar,250)});
 function trImage(el,LN){
  const t=P2.t,st=TRX.img,tok=++TRX.tok;let src=null,res=null,showOrig=false,name='image';
  el.innerHTML=`<div class="tr-dir" id="imlang"></div><label class="tr-drop" for="imfile">${tnx('image')}<br><b>${t('ছবি আপলোড করুন','Upload an image')}</b><br><span class="mut">PNG, JPEG, WebP · ${t('সর্বোচ্চ ৮ MB','up to 8 MB')}</span><input type="file" id="imfile" accept="image/png,image/jpeg,image/webp"></label>
@@ -2492,10 +2510,10 @@ function trImage(el,LN){
    else{try{await document.fonts.load("600 20px 'Noto Sans Bengali'",'বাংলা')}catch(e){}if(!alive()||mine!=run)return;const rtl=st.to=='ar'||st.to=='ur';res={blocks,out:document.createElement('canvas'),bg:document.createElement('canvas')};trRender(src,res.out,blocks,rtl);const laid=trRender(src,res.bg,blocks,rtl,true);trLayer($('imlayer'),laid,src.width,src.height,rtl);zoom(1);picked();paintOut();$('imf2').hidden=false;$('imact').hidden=false;$('imgo').textContent=t('আবার অনুবাদ','Translate again');msg(t('হয়ে গেছে। অনুবাদ মিলিয়ে নিন।','Done. Please check the translation.'))}}
   catch(e){if(!alive()||mine!=run)return;msg(trErr(e),1);$('imsign').innerHTML=AI.signin(e.code)}
   $('imgo').disabled=false};
- const paintOut=()=>{const c=$('imout'),from=showOrig?src:res.bg;$('imlayer').hidden=showOrig;c.width=from.width;c.height=from.height;c.getContext('2d').drawImage(from,0,0);$('imcap').textContent=showOrig?t('মূল ছবি (তুলনা)','Original (comparing)'):t('অনূদিত ছবি','Translated');$('imcmp').setAttribute('aria-pressed',showOrig)};
+ const paintOut=()=>{const c=$('imout'),from=showOrig?src:res.bg;$('imlayer').hidden=showOrig;c.width=from.width;c.height=from.height;c.getContext('2d').drawImage(from,0,0);trSelBar();$('imcap').textContent=showOrig?t('মূল ছবি (তুলনা)','Original (comparing)'):t('অনূদিত ছবি','Translated');$('imcmp').setAttribute('aria-pressed',showOrig)};
  let z=1;const zoom=v=>{z=Math.max(1,Math.min(4,v));$('imstage').style.width=z*100+'%';$('imzv').textContent=Math.round(z*100)+'%';$('imzo').disabled=z<=1;$('imzi').disabled=z>=4};
  const chosen=()=>[...$('imlayer').querySelectorAll('[aria-pressed=true]')],picked=()=>{$('imcs').hidden=!chosen().length};
- const pick=e=>{const d=e.target.closest('.tr-blk');if(!d||String(window.getSelection()).trim())return;d.setAttribute('aria-pressed',d.getAttribute('aria-pressed')!='true');picked()};
+ const pick=e=>{const d=e.target.closest('.tr-blk');if(!d||String(window.getSelection()).trim())return;d.setAttribute('aria-pressed',d.getAttribute('aria-pressed')!='true');picked();trSelBar()};
  const enlarge=cv=>{const z=document.createElement('div');z.className='tr-zoom';z.innerHTML=`<button type="button" class="btn p2b">${t('বন্ধ করুন','Close')}</button>`;const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);z.appendChild(c);document.body.appendChild(z);const b=z.querySelector('button');b.focus();b.onclick=()=>z.remove();z.onkeydown=e=>{if(e.key=='Escape')z.remove()}};
  const copy=async k=>{if(res)P2.say(await P2.copy(res.blocks.map(b=>b[k]).join('\n'))?t('কপি হয়েছে।','Copied.'):t('কপি করা যায়নি।','Could not copy.'))};
  $('imgo').onclick=go;$('imreset').onclick=()=>trImage(el,LN);$('imsrc').onclick=()=>enlarge($('imsrc'));$('imzi').onclick=()=>zoom(z+.5);$('imzo').onclick=()=>zoom(z-.5);$('imlayer').onclick=pick;$('imlayer').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}};
@@ -2618,8 +2636,11 @@ function translatorPage(){
  const view=()=>{
   const sel=(id,v)=>trSelect(id,v,LN);
   if(TRX.tab!='text'){clearTimeout(S.timer);S.tok++;S.busy=false;S.pbusy=false}
+  /* text handed over from an image: it stays in memory only, never in the address */
+  const hand=TRX.tab=='text'?TRX.hand:null;if(hand){TRX.hand=null;reset();S.inp=hand;S.from='auto';S.to=S.want}
   app.innerHTML=P2.shell('text',t('এআই অনুবাদক','AI Translator'),tnE(t('বাংলা, ইংরেজি ও আরও ভাষায় প্রসঙ্গ বুঝে অনুবাদ।','Context-aware translation between Bengali, English and more.')),`
  ${trTabs()}${TRX.tab!='text'?'<div id="trx"></div>':`
+ ${TRX.keep?`<button type="button" class="tr-act" id="trback">${t('অনূদিত ছবিতে ফিরুন','Back to the translated image')}</button>`:''}
  <div class="tr-dir">${sel('trf',S.from)}<button type="button" class="tr-swap" id="trswap" title="${tnE(t('ভাষা অদলবদল','Swap languages'))}" aria-label="${tnE(t('ভাষা অদলবদল','Swap languages'))}"${S.from=='auto'?' disabled':''}>${tnx('swap')}</button>${sel('trt',S.to)}</div>
  <div class="p2-two tr-two">
   <div class="p2-pane"><h2><label for="tri">${t('মূল লেখা','Original')}</label></h2><textarea id="tri" class="p2-ta" dir="auto" maxlength="${MAX()}" spellcheck="false" placeholder="${tnE(t('এখানে লিখুন বা পেস্ট করুন…','Type or paste here…'))}">${tnE(S.inp)}</textarea><div class="tr-bar"><button type="button" class="tr-act" id="trpaste">${tnx('paste')}${t('পেস্ট','Paste')}</button><button type="button" class="tr-act" id="trclr">${tnx('x')}${t('মুছুন','Clear')}</button><button type="button" class="tr-act" id="trcopysrc">${tnx('copy')}${t('কপি','Copy')}</button><span id="trcnt" class="tr-count"></span></div></div>
@@ -2629,8 +2650,11 @@ function translatorPage(){
  <label class="p2-ck" for="trauto"><input id="trauto" type="checkbox"${S.auto?' checked':''}> ${t('টাইপ করলেই অনুবাদ (থামলে লেখা নিজে থেকে পাঠানো হয়)','Translate as I type (text is sent when you pause)')}</label>
  <div class="p2-row"><button type="button" class="btn p2b" id="trgo"></button></div>
  <p id="trmsg" class="p2-msg" role="status" aria-live="polite"></p><div id="trsign"></div>`}${AI.privacy()}`);
-  trBindTabs(view);if(TRX.tab=='image')return trImage(document.getElementById('trx'),LN);if(TRX.tab=='web')return trWeb(document.getElementById('trx'),LN);
-  cnt();bind();paint()};
+  trBindTabs(view);
+  if(TRX.tab=='image'){const k=TRX.keep;TRX.keep=null;if(k&&k.lang==document.documentElement.lang){document.getElementById('trx').replaceWith(k.el);TRX.tok=k.tok;scrollTo(0,k.y);return}return trImage(document.getElementById('trx'),LN)}
+  if(TRX.tab=='web'){TRX.keep=null}if(TRX.tab=='web')return trWeb(document.getElementById('trx'),LN);
+  cnt();bind();paint();
+  if(hand){document.querySelector('.tr-dir').scrollIntoView({block:'start'});run(true)}};
  /* updates everything except the input box, so typing is never interrupted */
  const paint=()=>{const $=id=>document.getElementById(id),o=$('tro');if(!o||!$('trgo'))return;
   o.value=S.out;o.lang=S.to=='banglish'?'bn-Latn':S.to;$('trt').value=S.to;
@@ -2665,6 +2689,7 @@ function translatorPage(){
   paint();P2.live(S.err||S.msg)};
  const bind=()=>{const $=id=>document.getElementById(id);
   $('tri').oninput=e=>{S.inp=e.target.value;cnt();if(!S.inp.trim()){reset();paint()}else later()};
+  if($('trback'))$('trback').onclick=()=>document.querySelector('[data-trtab=image]').click();
   $('tri').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=='Enter'){e.preventDefault();run()}};
   $('trauto').onchange=e=>{S.auto=e.target.checked;jset('tn_trauto',S.auto);if(S.auto)later(0);else{clearTimeout(S.timer);S.pending=false}paint()};
   $('trpolish').onclick=polish;
@@ -2678,7 +2703,7 @@ function translatorPage(){
   $('trcopysrc').onclick=async()=>{if(S.inp)P2.say(await P2.copy(S.inp)?t('কপি হয়েছে।','Copied.'):t('কপি করা যায়নি।','Could not copy.'))};
   $('trdl').onclick=()=>{if(S.out)P2.dl(new Blob([S.out],{type:'text/plain;charset=utf-8'}),'translation.txt')};
   $('trcopy').onclick=async()=>{const ok=await P2.copy(S.out);const m=$('trmsg');m.textContent=ok?t('কপি হয়েছে।','Copied.'):t('কপি করা যায়নি। লেখাটি সিলেক্ট করে কপি করুন।','Could not copy. Select the text and copy it manually.');m.className='p2-msg'+(ok?'':' err');P2.live(m.textContent)}};
- trWake();P2.mount('translator',view,()=>{if(S.ctl)S.ctl.abort();clearTimeout(S.timer);S.tok++;S.busy=false;S.pbusy=false;S.pending=false;TRX.stop()});
+ trWake();P2.mount('translator',view,()=>{if(S.ctl)S.ctl.abort();clearTimeout(S.timer);S.tok++;S.busy=false;S.pbusy=false;S.pending=false;TRX.hand=TRX.keep=null;TRX.stop()});
 }
 /* ===== AI Writing Assistant (#writer): live API only, no templates ===== */
 function writerPage(){
