@@ -19,10 +19,13 @@ jobs:
           npm i --no-save playwright@1 && npx playwright install --with-deps chromium
           sudo apt-get install -y fonts-noto-core >/dev/null
           node tests/live/shots.js
+      - name: Real guest image translation on the live site
+        if: always()
+        run: node tests/live/guest.js 2>&1 | tee guest.log; exit ${PIPESTATUS[0]}
       - name: Publish results to a scratch branch
         if: always()
         run: |
-          mkdir out && cp -r shots smoke.log out/; cd out
+          mkdir out && cp -r shots smoke.log guest.log out/; cd out
           git init -q && git checkout -qb ci/live-results && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "live check results"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci/live-results
